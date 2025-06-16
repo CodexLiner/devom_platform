@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.sqlDelight)
+    id("com.vanniktech.maven.publish") version "0.32.0"
 
 }
 
@@ -16,6 +17,7 @@ sqldelight {
 }
 
 group = "com.devom.data.cache"
+version = "1.0.0"
 
 kotlin {
     androidTarget()
@@ -24,12 +26,21 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    mavenPublishing {
+        coordinates("com.devom.data", "cache", version.toString())
+        repositories {
+            google()
+            mavenCentral()
+            mavenLocal()
+        }
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             api(libs.ktor.serialization.kotlinx.json)
-            implementation(project(":core:models"))
-            implementation(project(":core:utils"))
+            implementation(libs.utils)
+            implementation(libs.models)
             implementation(libs.coroutines.extensions)
         }
         androidMain.dependencies {

@@ -36,34 +36,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
-            implementation(libs.kermit)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.ktor.client.core)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.client.serialization)
-            implementation(libs.ktor.client.logging)
-            implementation(libs.androidx.lifecycle.viewmodel)
-            implementation(libs.androidx.lifecycle.runtime.compose)
-            implementation(libs.androidx.navigation.composee)
-            implementation(libs.kotlinx.serialization.json)
-            implementation(libs.coil.network.ktor)
-            implementation(libs.kotlinx.datetime)
-            implementation(libs.lifecycle.viewmodel.compose)
-            implementation(libs.multiplatformSettings)
-            implementation(libs.multiplatform.settings.no.arg)
-
-            implementation(libs.coil.compose)
-            implementation(libs.coil.network.ktor)
-
-            implementation(libs.filekit.core)
-            implementation(libs.filekit.dialogs)
-            implementation(libs.filekit.dialogs.compose)
-            implementation(libs.filekit.coil)
-            implementation("network.chaintech:cmpcharts:1.0.0")
-
-
-
-            implementation(project(":devom"))
+            implementation("com.devom:platform:1.0.0")
         }
 
         commonTest.dependencies {
