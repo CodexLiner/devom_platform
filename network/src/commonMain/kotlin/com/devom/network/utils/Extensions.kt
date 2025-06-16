@@ -11,14 +11,27 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 inline fun <reified T> HttpResponse.toResponseResult(): Flow<ResponseResult<T>> = flow {
     val responseText = bodyAsText()
+
     val result = runCatching {
-        val parsed = if (status.isSuccess()) NetworkClient.config.jsonConfig.decodeFromString<BaseResponse<T>>(responseText) else NetworkClient.config.jsonConfig.decodeFromString<BaseResponse<Nothing>>(responseText)
-        if (status.isSuccess() && parsed.data != null) ResponseResult.Success(parsed.data)
-        else if (status.isSuccess() && parsed.data == null) ResponseResult.SuccessNothing
-        else ResponseResult.Error(message = parsed.message.takeIf { it.isNotBlank() } ?: "Something went wrong", code = status.value)
+        val parsed = if (status.isSuccess()) {
+            NetworkClient.config.jsonConfig.decodeFromString<BaseResponse<T>>(responseText)
+        } else {
+            NetworkClient.config.jsonConfig.decodeFromString<BaseResponse<Nothing>>(responseText)
+        }
+
+        when {
+            status.isSuccess() && parsed.data != null -> ResponseResult.Success(parsed.data)
+            status.isSuccess() && parsed.data == null -> ResponseResult.SuccessNothing
+            status.value == 401 -> ResponseResult.SuccessNothing
+            else -> ResponseResult.Error(
+                message = parsed.message.takeIf { it.isNotBlank() } ?: "Something went wrong",
+                code = status.value
+            )
+        }
     }.getOrElse {
         ResponseResult.Error(message = it.message ?: "Something went wrong", code = status.value)
     }
@@ -38,8 +51,19 @@ inline fun <reified T> HttpRequestBuilder.setParams(params: T) {
 
 }
 
+
 inline fun <reified T> T.toMap(): Map<String, String> {
-    val encodeJson = NetworkClient.config.jsonConfig.encodeToString(this)
-    val jsonElement = (NetworkClient.config.jsonConfig.parseToJsonElement(encodeJson) as? JsonObject)
-    return jsonElement?.entries?.associate { it.key to it.value.toString() } ?: emptyMap()
+    val json = NetworkClient.config.jsonConfig
+    val encoded = json.encodeToString(this)
+    val jsonObject = json.parseToJsonElement(encoded) as? JsonObject
+
+    return jsonObject?.entries
+        ?.filter { (_, value) -> value is JsonPrimitive || value is JsonObject }
+        ?.associate { (key, value) ->
+            key to when (value) {
+                is JsonPrimitive -> value.content
+                is JsonObject -> value.toString()
+                else -> ""
+            }
+        } ?: emptyMap()
 }

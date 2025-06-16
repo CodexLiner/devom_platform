@@ -4,19 +4,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CreateUserRequest(
-    @SerialName("fullname") var fullName: String = "",
-    @SerialName("email") var email: String = "",
-    @SerialName("mobile_no") var mobileNo: String = "",
-    @SerialName("city") var city: String = "",
-    @SerialName("state") var state: String = "",
-    @SerialName("country") var country: String = "",
-    @SerialName("date_of_birth") var dateOfBirth: String = "",
-    @SerialName("user_type_id") var userTypeId: String = "1",
-    @SerialName("address") var address: String = "",
-)
-
-@Serializable
 data class CreateUserResponse(
     @SerialName("client_id") val clientId: Int = 0,
 

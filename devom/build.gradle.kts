@@ -1,9 +1,11 @@
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.android.library)
+    id("com.vanniktech.maven.publish") version "0.32.0"
 }
 
 group = "com.devom"
+version = "1.0.0"
 
 kotlin {
     jvmToolchain(11)
@@ -11,14 +13,20 @@ kotlin {
     iosX64()
     iosArm64()
     iosSimulatorArm64()
+    mavenPublishing {
+        coordinates(
+            group.toString(),
+            "platform",
+            version.toString()
+        )
+    }
 
     sourceSets {
         commonMain.dependencies {
-            api(project(":domain"))
-            implementation(project(":data:repository"))
-            api(project(":core:models"))
-            api(project(":core:utils"))
-            api(project(":network"))
+            implementation(libs.utils)
+            implementation(libs.models)
+            implementation(libs.domain)
+            implementation(libs.network)
 
         }
         androidMain.dependencies {

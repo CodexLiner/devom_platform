@@ -2,9 +2,12 @@ plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlinx.serialization)
+    id("com.vanniktech.maven.publish") version "0.32.0"
 }
 
 group = "com.devom.network"
+version = "1.0.0"
+
 
 kotlin {
     jvmToolchain(11)
@@ -13,9 +16,18 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
+    mavenPublishing {
+        coordinates(
+            "com.devom",
+            "network",
+            version.toString()
+        )
+    }
+
     sourceSets {
         commonMain.dependencies {
-            api(project(":core:utils"))
+            implementation(libs.utils)
+            implementation(libs.models)
             api(libs.kotlinx.coroutines.core)
             api(libs.ktor.client.core)
             api(libs.ktor.client.content.negotiation)

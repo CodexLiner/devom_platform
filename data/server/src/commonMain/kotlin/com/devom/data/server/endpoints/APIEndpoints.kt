@@ -31,6 +31,7 @@ object PanditSlotsEndpoints {
     const val UpdateBookingStatus = "/pandit/booking_status_change"
     const val GetBookingById = "/pandit/booking"
     const val RemovePanditSlot = "/pandit/slot"
+    const val RemoveAndUpdateItemsInBooking = "/pandit"
 
 }
 
@@ -53,10 +54,29 @@ object PanditEndpoints {
     const val UpdateBiography = "pandit_profile"
     const val GetBiography = "pandit_profile/get_biography"
     const val MapPanditPoojaItem = "pandit_profile/map_pandit_pooja"
+    const val RemovePanditPoojaMapping = "pandit_profile/pooja"
     const val GetPanditPooja = "pandit_profile"
 }
 
 object  PaymentEndpoints {
     const val GetWalletBalance = "/payment/get_wallet"
     const val GetTransactions = "/payment"
+    const val AddBankAccount = "/bank-detail"
+
+}
+
+object NotificationsEndpoints {
+    const val GetNotifications = "/notification"
+}
+
+object HelpAndSupportEndpoints{
+    const val GetAllTickets = "/support/tickets"
+    const val CreateTicket = "/support/ticket"
+    const val GetTicketDetails = "/support/ticket"
+}
+
+object OtherEndpoints {
+    const val GetCountryList = "/countries"
+    const val GetStateList = "/states"
+    const val GetCityList = "/cities"
 }
