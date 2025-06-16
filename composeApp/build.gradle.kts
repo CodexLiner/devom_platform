@@ -36,7 +36,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
-            implementation("com.devom:platform:1.0.0")
+            implementation(libs.platform)
         }
 
         commonTest.dependencies {

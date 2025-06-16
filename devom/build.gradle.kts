@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.devom"
-version = "1.0.0"
+version = "alpha.1.0.0"
 
 kotlin {
     jvmToolchain(11)
@@ -23,10 +23,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.utils)
-            implementation(libs.models)
-            implementation(libs.domain)
-            implementation(libs.network)
+            api(libs.utils)
+            api(libs.models)
+            api(libs.domain)
+            api(libs.network)
 
         }
         androidMain.dependencies {
