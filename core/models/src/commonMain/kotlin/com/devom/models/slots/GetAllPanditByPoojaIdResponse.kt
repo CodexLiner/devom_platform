@@ -36,11 +36,36 @@ data class GetAllPanditByPoojaIdResponse(
 
     @SerialName("average_rating") val averageRating: String = "",
 
-    @SerialName("video_urls") val videoUrls: List<String> = emptyList(),
+    @SerialName("video_urls") val videoUrls: List<VideoUrl> = emptyList(),
 
     @SerialName("certificate_urls") val certificateUrls: String = "",
 
-    @SerialName("reviews") val reviews: List<String> = emptyList(),
+    @SerialName("reviews") val reviews: List<Review> = emptyList(),
 
     @SerialName("photo_urls") val photoUrls: List<String> = emptyList(),
+)
+
+@Serializable
+data class VideoUrl(val  url: String = "")
+
+
+@Serializable
+data class Review(
+    @SerialName("pandit_id")
+    val panditId: Int = 0,
+
+    @SerialName("rating")
+    val rating: String = "",
+
+    @SerialName("review_text")
+    val reviewText: String = "",
+
+    @SerialName("created_at")
+    val createdAt: String = "",
+
+    @SerialName("reviewer_name")
+    val reviewerName: String = "",
+
+    @SerialName("reviewer_image")
+    val reviewerImage: String = ""
 )
