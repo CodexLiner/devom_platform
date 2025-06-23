@@ -32,6 +32,7 @@ object PanditSlotsEndpoints {
     const val GetBookingById = "/pandit/booking"
     const val RemovePanditSlot = "/pandit/slot"
     const val RemoveAndUpdateItemsInBooking = "/pandit"
+    const val GetAllPanditByPoojaId = "/pandit/"
 
 }
 

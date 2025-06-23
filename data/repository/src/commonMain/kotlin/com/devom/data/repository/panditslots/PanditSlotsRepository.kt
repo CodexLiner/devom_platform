@@ -7,6 +7,7 @@ import com.devom.data.server.panditslots.PanditSlotsRemoteDataSource
 import com.devom.data.server.panditslots.PanditSlotsRemoteDataSourceImpl
 import com.devom.models.slots.BookPanditSlotInput
 import com.devom.models.slots.CreatePanditSlotInput
+import com.devom.models.slots.GetAllPanditByPoojaIdResponse
 import com.devom.models.slots.GetAvailableSlotsResponse
 import com.devom.models.slots.GetBookingsResponse
 import com.devom.models.slots.RemoveAndUpdatePoojaItemRequest
@@ -16,7 +17,7 @@ import com.devom.utils.flow.cacheAwareFlow
 import com.devom.utils.network.ResponseResult
 import kotlinx.coroutines.flow.Flow
 
-interface PanditSlotsRemoteRepository {
+interface PanditSlotsRepository {
     suspend fun getAvailableSlots(
         panditId: String,
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
@@ -26,6 +27,7 @@ interface PanditSlotsRemoteRepository {
     suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<String>>
     suspend fun getBookings(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<List<GetBookingsResponse>>>
     suspend fun getBookingById(bookingId: String): Flow<ResponseResult<GetBookingsResponse>>
+    suspend fun getAllPanditByPoojaId(poojaId: Int): Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>
     suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
     suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,
@@ -35,7 +37,7 @@ interface PanditSlotsRemoteRepository {
     suspend fun updateBookingStatus(input: UpdateBookingStatusInput): Flow<ResponseResult<String>>
 }
 
-class PanditSlotsRemoteRepositoryImpl : PanditSlotsRemoteRepository {
+class PanditSlotsRepositoryImpl : PanditSlotsRepository {
     private val panditSlotsRemoteDataSource: PanditSlotsRemoteDataSource =
         PanditSlotsRemoteDataSourceImpl()
     private val panditSlotsLocalDataSource: PanditSlotsLocalDataSource =
@@ -66,6 +68,10 @@ class PanditSlotsRemoteRepositoryImpl : PanditSlotsRemoteRepository {
         apiFlow {
             panditSlotsRemoteDataSource.getBookingById(bookingId)
         }
+
+    override suspend fun getAllPanditByPoojaId(poojaId: Int): Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>  =apiFlow {
+        panditSlotsRemoteDataSource.getAllPanditByPoojaId(poojaId)
+    }
 
     override suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>> =
         apiFlow {

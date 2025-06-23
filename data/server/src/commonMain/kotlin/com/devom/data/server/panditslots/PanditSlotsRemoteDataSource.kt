@@ -3,6 +3,7 @@ package com.devom.data.server.panditslots
 import com.devom.data.server.endpoints.PanditSlotsEndpoints
 import com.devom.models.slots.BookPanditSlotInput
 import com.devom.models.slots.CreatePanditSlotInput
+import com.devom.models.slots.GetAllPanditByPoojaIdResponse
 import com.devom.models.slots.GetAvailableSlotsResponse
 import com.devom.models.slots.GetBookingsResponse
 import com.devom.models.slots.RemoveAndUpdatePoojaItemRequest
@@ -22,6 +23,7 @@ interface PanditSlotsRemoteDataSource {
     suspend fun createPanditSlot(createPanditSlotInput: CreatePanditSlotInput): Flow<ResponseResult<String>>
     suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<String>>
     suspend fun getBookings(): Flow<ResponseResult<List<GetBookingsResponse>>>
+    suspend fun getAllPanditByPoojaId(poojaId : Int) : Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>
     suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
     suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,
@@ -48,6 +50,9 @@ class PanditSlotsRemoteDataSourceImpl() : PanditSlotsRemoteDataSource {
 
     override suspend fun getBookings(): Flow<ResponseResult<List<GetBookingsResponse>>> =
         ktorClient.get(PanditSlotsEndpoints.GetBookings).toResponseResult()
+
+    override suspend fun getAllPanditByPoojaId(poojaId: Int): Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>> =
+        ktorClient.get(PanditSlotsEndpoints.GetAllPanditByPoojaId.plus("/$poojaId/pandits")).toResponseResult()
 
     override suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>> =
         ktorClient.delete(PanditSlotsEndpoints.RemovePanditSlot.plus("/$slotId")).toResponseResult()

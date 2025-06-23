@@ -2,8 +2,8 @@ package com.devom.data.repository.pandit
 
 import com.devom.data.cache.pandit.PanditLocalDataSource
 import com.devom.data.cache.pandit.PanditLocalDataSourceImpl
-import com.devom.data.server.panditslots.PanditRemoteRepository
-import com.devom.data.server.panditslots.PanditRemoteRepositoryImpl
+import com.devom.data.server.pandit.PanditRemoteDataSource
+import com.devom.data.server.pandit.PanditRemoteDataSourceImpl
 import com.devom.models.pandit.CreateReviewInput
 import com.devom.models.pandit.GetBiographyResponse
 import com.devom.models.pandit.GetPanditPoojaResponse
@@ -35,7 +35,7 @@ interface PanditRepository {
 }
 
 class PanditRepositoryImpl : PanditRepository {
-    private val panditRemoteRepository: PanditRemoteRepository = PanditRemoteRepositoryImpl()
+    private val panditRemoteRepository: PanditRemoteDataSource = PanditRemoteDataSourceImpl()
     private val panditLocalDataSource: PanditLocalDataSource = PanditLocalDataSourceImpl()
 
     override suspend fun getPanditReviews(

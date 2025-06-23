@@ -1,4 +1,4 @@
-package com.devom.data.server.panditslots
+package com.devom.data.server.pandit
 
 import com.devom.data.server.endpoints.PanditEndpoints
 import com.devom.models.pandit.CreateReviewInput
@@ -7,7 +7,6 @@ import com.devom.models.pandit.GetPanditPoojaResponse
 import com.devom.models.pandit.GetReviewsResponse
 import com.devom.models.pandit.MapPanditPoojaItemInput
 import com.devom.models.pandit.UpdateBiographyInput
-import com.devom.models.slots.GetAvailableSlotsResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toResponseResult
 import com.devom.utils.network.ResponseResult
@@ -17,7 +16,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
 
-interface PanditRemoteRepository {
+interface PanditRemoteDataSource {
     suspend fun getPanditReviews(panditId: String): Flow<ResponseResult<GetReviewsResponse>>
     suspend fun createPanditReview(input: CreateReviewInput): Flow<ResponseResult<String>>
     suspend fun updateBiography(input: UpdateBiographyInput): Flow<ResponseResult<String>>
@@ -27,7 +26,7 @@ interface PanditRemoteRepository {
     suspend fun removePanditPoojaMapping(input: MapPanditPoojaItemInput): Flow<ResponseResult<String>>
 }
 
-class PanditRemoteRepositoryImpl : PanditRemoteRepository {
+class PanditRemoteDataSourceImpl : PanditRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
     override suspend fun getPanditReviews(panditId: String): Flow<ResponseResult<GetReviewsResponse>> =
         ktorClient.get(PanditEndpoints.GetReviews.plus("/$panditId")).toResponseResult()
