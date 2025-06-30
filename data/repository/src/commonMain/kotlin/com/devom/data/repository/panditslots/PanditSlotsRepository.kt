@@ -6,6 +6,7 @@ import com.devom.data.cache.panditslots.PanditSlotsLocalDataSourceImpl
 import com.devom.data.server.panditslots.PanditSlotsRemoteDataSource
 import com.devom.data.server.panditslots.PanditSlotsRemoteDataSourceImpl
 import com.devom.models.slots.BookPanditSlotInput
+import com.devom.models.slots.BookPanditSlotResponse
 import com.devom.models.slots.CreatePanditSlotInput
 import com.devom.models.slots.GetAllPanditByPoojaIdResponse
 import com.devom.models.slots.GetAvailableSlotsResponse
@@ -24,7 +25,7 @@ interface PanditSlotsRepository {
     ): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
 
     suspend fun createPanditSlot(createPanditSlotInput: CreatePanditSlotInput): Flow<ResponseResult<String>>
-    suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<String>>
+    suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<BookPanditSlotResponse>>
     suspend fun getBookings(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<List<GetBookingsResponse>>>
     suspend fun getBookingById(bookingId: String): Flow<ResponseResult<GetBookingsResponse>>
     suspend fun getAllPanditByPoojaId(poojaId: Int): Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>
@@ -95,7 +96,7 @@ class PanditSlotsRepositoryImpl : PanditSlotsRepository {
             panditSlotsRemoteDataSource.createPanditSlot(createPanditSlotInput)
         }
 
-    override suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<String>> =
+    override suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<BookPanditSlotResponse>> =
         apiFlow {
             panditSlotsRemoteDataSource.bookPanditSlot(bookPanditSlotRequest)
         }

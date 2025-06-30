@@ -11,5 +11,6 @@ data class BookPanditSlotInput(
     @SerialName("user_id") val userId: Int = 0,
     @SerialName("pooja_id") val poojaId: Int = 0,
     @SerialName("pandit_id") val panditId: Int = 0,
-    @SerialName("item_ids") val itemIds: List<Int> = emptyList()
+    @SerialName("item_ids") val itemIds: List<Int> = emptyList(),
+    var bookingDate: String = "",
 )

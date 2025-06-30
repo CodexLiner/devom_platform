@@ -1,6 +1,7 @@
 package com.devom.data.server.payment
 
 import com.devom.data.server.endpoints.PaymentEndpoints
+import com.devom.models.payment.AddWalletBalanceRequest
 import com.devom.models.payment.GetWalletBalanceResponse
 import com.devom.models.payment.GetWalletTransactionsResponse
 import com.devom.models.payment.UserBankDetails
@@ -23,6 +24,8 @@ interface PaymentRemoteDataSource {
     suspend fun getTransactions(userId: String): Flow<ResponseResult<GetWalletTransactionsResponse>>
     suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>>
     suspend fun getBankDetails(userId: String): Flow<ResponseResult<UserBankDetails>>
+
+    suspend fun addWalletBalance(request : AddWalletBalanceRequest) : Flow<ResponseResult<String>>
 }
 
 class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
@@ -54,5 +57,11 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
 
     override suspend fun getBankDetails(userId: String): Flow<ResponseResult<UserBankDetails>> =
         ktorClient.get(PaymentEndpoints.AddBankAccount.plus("/$userId")).toResponseResult()
+
+    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>> {
+        return ktorClient.post(PaymentEndpoints.AddBalance){
+            setBody(request)
+        }.toResponseResult()
+    }
 
 }

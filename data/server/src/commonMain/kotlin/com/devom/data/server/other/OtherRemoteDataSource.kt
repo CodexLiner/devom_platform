@@ -1,4 +1,4 @@
-package com.devom.data.other
+package com.devom.data.server.other
 
 import com.devom.data.server.endpoints.OtherEndpoints
 import com.devom.models.other.City

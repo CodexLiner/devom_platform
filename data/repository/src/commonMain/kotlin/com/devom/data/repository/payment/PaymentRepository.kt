@@ -4,6 +4,7 @@ import com.devom.data.cache.payment.PaymentLocalDataSource
 import com.devom.data.cache.payment.PaymentLocalDataSourceImpl
 import com.devom.data.server.payment.PaymentRemoteDataSource
 import com.devom.data.server.payment.PaymentRemoteDataSourceImpl
+import com.devom.models.payment.AddWalletBalanceRequest
 import com.devom.models.payment.GetWalletBalanceResponse
 import com.devom.models.payment.GetWalletTransactionsResponse
 import com.devom.models.payment.UserBankDetails
@@ -29,6 +30,8 @@ interface PaymentRepository {
         userId: String,
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
     ): Flow<ResponseResult<UserBankDetails>>
+
+    suspend fun addWalletBalance(request: AddWalletBalanceRequest) : Flow<ResponseResult<String>>
 }
 
 class PaymentRepositoryImpl() : PaymentRepository {
@@ -72,4 +75,8 @@ class PaymentRepositoryImpl() : PaymentRepository {
         fetchNetwork = { paymentRemoteDataSource.getBankDetails(userId) },
         saveCache = { paymentLocalDataSource.saveBankDetails(userId, it) }
     )
+
+    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>>  = apiFlow {
+        paymentRemoteDataSource.addWalletBalance(request)
+    }
 }

@@ -5,4 +5,5 @@ class Payment {
     val getWalletTransactionsUseCase by lazy { com.devom.domain.payment.GetWalletTransactionsUseCase() }
     val getBankDetailsUseCase by lazy { com.devom.domain.payment.GetBankDetailsUseCase() }
     val addBankDetailsUseCase by lazy { com.devom.domain.payment.AddBankDetailsUseCase() }
+    val addWalletBalanceUseCase by lazy { com.devom.domain.payment.AddWalletBalanceUseCase() }
 }

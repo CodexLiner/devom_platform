@@ -1,7 +1,7 @@
 package com.devom.data.repository.other
 
 import com.devom.data.cache.other.OtherLocalDataSourceImpl
-import com.devom.data.other.OtherRemoteDataSourceImpl
+import com.devom.data.server.other.OtherRemoteDataSourceImpl
 import com.devom.models.other.City
 import com.devom.models.other.Country
 import com.devom.models.other.State

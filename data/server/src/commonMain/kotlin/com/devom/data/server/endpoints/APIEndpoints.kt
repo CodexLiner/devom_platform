@@ -1,4 +1,5 @@
 package com.devom.data.server.endpoints
+
 object AuthEndpoints {
     const val SignUp = "/users/signup"
     const val LoginWithOtp = "/users/dologin"
@@ -32,7 +33,7 @@ object PanditSlotsEndpoints {
     const val GetBookingById = "/pandit/booking"
     const val RemovePanditSlot = "/pandit/slot"
     const val RemoveAndUpdateItemsInBooking = "/pandit"
-    const val GetAllPanditByPoojaId = "/pandit/"
+    const val GetAllPanditByPoojaId = "/pandit"
 
 }
 
@@ -59,10 +60,12 @@ object PanditEndpoints {
     const val GetPanditPooja = "pandit_profile"
 }
 
-object  PaymentEndpoints {
+object PaymentEndpoints {
     const val GetWalletBalance = "/payment/get_wallet"
     const val GetTransactions = "/payment"
     const val AddBankAccount = "/bank-detail"
+
+    const val AddBalance = "/payment/add_amount"
 
 }
 
@@ -70,7 +73,7 @@ object NotificationsEndpoints {
     const val GetNotifications = "/notification"
 }
 
-object HelpAndSupportEndpoints{
+object HelpAndSupportEndpoints {
     const val GetAllTickets = "/support/tickets"
     const val CreateTicket = "/support/ticket"
     const val GetTicketDetails = "/support/ticket"
