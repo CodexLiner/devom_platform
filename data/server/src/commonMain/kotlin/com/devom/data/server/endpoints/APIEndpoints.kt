@@ -7,6 +7,8 @@ object AuthEndpoints {
     const val GenerateOtp = "/users/generate_otp"
     const val GetUser = "/app_users"
     const val GetUserProfile = "/users"
+
+    const val SaveUserDevice = "/users/save_token"
 }
 
 object PoojaEndpoints {
@@ -83,4 +85,5 @@ object OtherEndpoints {
     const val GetCountryList = "/countries"
     const val GetStateList = "/states"
     const val GetCityList = "/cities"
+    const val GetBanners = "/banners"
 }

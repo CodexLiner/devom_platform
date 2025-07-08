@@ -2,6 +2,7 @@ package com.devom.data.repository.other
 
 import com.devom.data.cache.other.OtherLocalDataSourceImpl
 import com.devom.data.server.other.OtherRemoteDataSourceImpl
+import com.devom.models.other.BannersResponse
 import com.devom.models.other.City
 import com.devom.models.other.Country
 import com.devom.models.other.State
@@ -22,6 +23,8 @@ interface OtherRepository {
         stateCode: String,
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
     ): Flow<ResponseResult<List<City>>>
+
+    suspend fun getBanners(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<List<BannersResponse>>>
 }
 
 class OtherRepositoryImpl : OtherRepository {
@@ -52,4 +55,11 @@ class OtherRepositoryImpl : OtherRepository {
         fetchCache = { otherLocalDataSource.getAllCities(countryCode, stateCode) },
         saveCache = { otherLocalDataSource.saveAllCities(countryCode, stateCode, it) },
         fetchNetwork = { otherRemoteDataSource.getCityList(countryCode, stateCode) })
+
+    override suspend fun getBanners(cachePolicy: CachePolicy): Flow<ResponseResult<List<BannersResponse>>> = cacheAwareFlow(
+        cachePolicy = cachePolicy,
+        fetchCache = { otherLocalDataSource.getBanners() },
+        saveCache = { otherLocalDataSource.saveBanners(it) },
+        fetchNetwork = { otherRemoteDataSource.getBanners() }
+    )
 }

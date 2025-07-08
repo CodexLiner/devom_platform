@@ -3,6 +3,7 @@ package com.devom.data.cache.other
 import com.devom.data.cache.CacheHelper
 import com.devom.data.cache.utils.jsonConfig
 import com.devom.data.cache.utils.toCacheResult
+import com.devom.models.other.BannersResponse
 import com.devom.models.other.City
 import com.devom.models.other.Country
 import com.devom.models.other.State
@@ -12,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 interface OtherLocalDataSource {
     suspend fun getAllCountries(): Flow<ResponseResult<List<Country>>>
     suspend fun saveAllCountries(data: List<Country>)
+    suspend fun getBanners(): Flow<ResponseResult<List<BannersResponse>>>
+    suspend fun saveBanners(data: List<BannersResponse>)
     suspend fun getAllStates(countryCode: String): Flow<ResponseResult<List<State>>>
     suspend fun saveAllStates(countryCode: String, data: List<State>)
     suspend fun getAllCities(
@@ -29,6 +32,11 @@ class OtherLocalDataSourceImpl : OtherLocalDataSource {
 
     override suspend fun saveAllCountries(data: List<Country>) {
         cacheHelper.saveData("getAllCountries", jsonConfig.encodeToString(data))
+    }
+
+    override suspend fun getBanners(): Flow<ResponseResult<List<BannersResponse>>> = cacheHelper.getData("getBanners").toCacheResult()
+    override suspend fun saveBanners(data: List<BannersResponse>) {
+        cacheHelper.saveData("getBanners", jsonConfig.encodeToString(data))
     }
 
     override suspend fun getAllStates(countryCode: String): Flow<ResponseResult<List<State>>> =

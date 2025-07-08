@@ -5,6 +5,7 @@ import com.devom.data.server.auth.UserRemoteDataSourceImpl
 import com.devom.models.GenericResponse
 import com.devom.models.auth.CreateUserResponse
 import com.devom.models.auth.LoginWithOtpRequest
+import com.devom.models.auth.SaveUserDeviceTokenRequest
 import com.devom.models.auth.UserRequestResponse
 import com.devom.utils.cachepolicy.CachePolicy
 import com.devom.utils.flow.apiFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
     suspend fun addUser(user : UserRequestResponse) : Flow<ResponseResult<CreateUserResponse>>
+    suspend fun saveDevice(input : SaveUserDeviceTokenRequest) : Flow<ResponseResult<String>>
     suspend fun loginWithOtp(credentials : LoginWithOtpRequest) : Flow<ResponseResult<UserRequestResponse>>
     suspend fun generateOtp(body : Map<String , String>) : Flow<ResponseResult<GenericResponse>>
     suspend fun getUser(params : Map<String , Any>) : Flow<ResponseResult<UserRequestResponse>>
@@ -32,6 +34,10 @@ class UserRepositoryImpl : UserRepository {
         apiFlow {
             remoteDataSource.signUp(user)
         }
+
+    override suspend fun saveDevice(input: SaveUserDeviceTokenRequest): Flow<ResponseResult<String>> = apiFlow {
+        remoteDataSource.saveDeviceToken(input)
+    }
 
     override suspend fun loginWithOtp(credentials: LoginWithOtpRequest): Flow<ResponseResult<UserRequestResponse>> = apiFlow {
         remoteDataSource.loginWithOtp(credentials)

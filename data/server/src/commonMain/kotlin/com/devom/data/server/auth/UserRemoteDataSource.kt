@@ -4,6 +4,7 @@ import com.devom.data.server.endpoints.AuthEndpoints
 import com.devom.models.GenericResponse
 import com.devom.models.auth.CreateUserResponse
 import com.devom.models.auth.LoginWithOtpRequest
+import com.devom.models.auth.SaveUserDeviceTokenRequest
 import com.devom.models.auth.UserRequestResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.setParams
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface UserRemoteDataSource {
     suspend fun signUp(user: UserRequestResponse): Flow<ResponseResult<CreateUserResponse>>
+    suspend fun saveDeviceToken(input: SaveUserDeviceTokenRequest): Flow<ResponseResult<String>>
     suspend fun loginWithOtp(credentials: LoginWithOtpRequest): Flow<ResponseResult<UserRequestResponse>>
     suspend fun generateOtp(body: Map<String, String>): Flow<ResponseResult<GenericResponse>>
     suspend fun getUser(params: Map<String, Any>): Flow<ResponseResult<UserRequestResponse>>
@@ -41,6 +43,10 @@ class UserRemoteDataSourceImpl : UserRemoteDataSource {
      */
     override suspend fun signUp(user: UserRequestResponse): Flow<ResponseResult<CreateUserResponse>> =
         ktorClient.post(AuthEndpoints.SignUp) { setBody(user) }.toResponseResult()
+
+    override suspend fun saveDeviceToken(input: SaveUserDeviceTokenRequest): Flow<ResponseResult<String>> {
+        return ktorClient.put(AuthEndpoints.SaveUserDevice) { setBody(input) }.toResponseResult()
+    }
 
     /**
      * @param credentials

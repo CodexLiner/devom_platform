@@ -1,6 +1,7 @@
 package com.devom.data.server.other
 
 import com.devom.data.server.endpoints.OtherEndpoints
+import com.devom.models.other.BannersResponse
 import com.devom.models.other.City
 import com.devom.models.other.Country
 import com.devom.models.other.State
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface OtherRemoteDataSource {
     suspend fun getCountryList(): Flow<ResponseResult<List<Country>>>
+    suspend fun getBanners() : Flow<ResponseResult<List<BannersResponse>>>
     suspend fun getStateList(countryCode: String): Flow<ResponseResult<List<State>>>
     suspend fun getCityList(
         countryCode: String,
@@ -23,6 +25,10 @@ class OtherRemoteDataSourceImpl : OtherRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
     override suspend fun getCountryList(): Flow<ResponseResult<List<Country>>> =
         ktorClient.get(OtherEndpoints.GetCountryList).toResponseResult()
+
+    override suspend fun getBanners(): Flow<ResponseResult<List<BannersResponse>>> {
+        return ktorClient.get(OtherEndpoints.GetBanners).toResponseResult()
+    }
 
     override suspend fun getStateList(countryCode: String): Flow<ResponseResult<List<State>>> =
         ktorClient.get(OtherEndpoints.GetStateList.plus("/$countryCode")).toResponseResult()
