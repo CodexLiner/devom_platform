@@ -4,7 +4,11 @@ import com.devom.data.server.endpoints.PaymentEndpoints
 import com.devom.models.payment.AddWalletBalanceRequest
 import com.devom.models.payment.GetWalletBalanceResponse
 import com.devom.models.payment.GetWalletTransactionsResponse
+import com.devom.models.payment.RazorpayOrderRequest
+import com.devom.models.payment.RazorpayOrderResponse
 import com.devom.models.payment.UserBankDetails
+import com.devom.models.payment.VerifyTransactionRequest
+import com.devom.models.payment.VerifyTransactionResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toMap
 import com.devom.network.utils.toResponseResult
@@ -24,8 +28,10 @@ interface PaymentRemoteDataSource {
     suspend fun getTransactions(userId: String): Flow<ResponseResult<GetWalletTransactionsResponse>>
     suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>>
     suspend fun getBankDetails(userId: String): Flow<ResponseResult<UserBankDetails>>
+    suspend fun createOrder(input: RazorpayOrderRequest): Flow<ResponseResult<RazorpayOrderResponse>>
+    suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>>
 
-    suspend fun addWalletBalance(request : AddWalletBalanceRequest) : Flow<ResponseResult<String>>
+    suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>>
 }
 
 class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
@@ -38,12 +44,15 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
         ktorClient.get(PaymentEndpoints.GetTransactions.plus("/$userId")).toResponseResult()
 
     override suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>> =
-        ktorClient.post(PaymentEndpoints.AddBankAccount){
+        ktorClient.post(PaymentEndpoints.AddBankAccount) {
             setBody(
                 MultiPartFormDataContent(
                     formData {
                         input.toMap().entries.map {
-                            if (it.value.isNotBlank() && it.value::class != ByteArray::class) append(it.key, it.value)
+                            if (it.value.isNotBlank() && it.value::class != ByteArray::class) append(
+                                it.key,
+                                it.value
+                            )
                         }
                         append("file", input.file, Headers.build {
                             append(ContentType, "*/*")
@@ -58,8 +67,18 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
     override suspend fun getBankDetails(userId: String): Flow<ResponseResult<UserBankDetails>> =
         ktorClient.get(PaymentEndpoints.AddBankAccount.plus("/$userId")).toResponseResult()
 
+    override suspend fun createOrder(input: RazorpayOrderRequest): Flow<ResponseResult<RazorpayOrderResponse>> =
+        ktorClient.post(PaymentEndpoints.CreateOrder) {
+            setBody(input)
+        }.toResponseResult()
+
+    override suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>> =
+        ktorClient.post(PaymentEndpoints.VerifyTransaction) {
+            setBody(inout)
+        }.toResponseResult()
+
     override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>> {
-        return ktorClient.post(PaymentEndpoints.AddBalance){
+        return ktorClient.post(PaymentEndpoints.AddBalance) {
             setBody(request)
         }.toResponseResult()
     }

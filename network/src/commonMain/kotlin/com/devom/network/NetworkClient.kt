@@ -55,18 +55,31 @@ object NetworkClient {
 
             modifyRequest { request ->
                 if (TokenManager.isTokenExpired) runBlocking {
-                    Logger.d("AccessToken Is Expired Refreshing Now")
-                    TokenManager.refreshToken()
+                    Logger.d("AccessToken Is Expired. Refreshing Now...")
+
+                    val refreshed = TokenManager.refreshToken()
+
+                    if (refreshed.isNullOrBlank()) {
+                        Logger.d("Token refresh failed. Logging out.")
+                        TokenManager.logout()
+                        return@runBlocking
+                    }
+
                     request.headers.remove(HttpHeaders.Authorization)
-                    config.getMainHeaders().forEach { (key, value) ->
+
+                    NetworkClient.config.getMainHeaders().forEach { (key, value) ->
                         request.headers.remove(key)
                         request.headers.append(key, value)
                     }
-                    config.addHeaders?.let { addHeaders ->
-                       request.headers.appendAll(Headers.build { addHeaders() })
+
+                    NetworkClient.config.addHeaders?.let { addHeaders ->
+                        request.headers.appendAll(Headers.build { addHeaders() })
                     }
+
+                    TokenManager.isTokenExpired = false // Reset flag after successful refresh
                 }
             }
+
         }
 
         install(HttpTimeout) {

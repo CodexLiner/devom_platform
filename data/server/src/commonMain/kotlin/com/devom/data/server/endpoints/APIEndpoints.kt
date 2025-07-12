@@ -68,6 +68,9 @@ object PaymentEndpoints {
     const val AddBankAccount = "/bank-detail"
 
     const val AddBalance = "/payment/add_amount"
+    const val CreateOrder = "/payment/create_order"
+    const val VerifyTransaction = "/payment/verify"
+
 
 }
 

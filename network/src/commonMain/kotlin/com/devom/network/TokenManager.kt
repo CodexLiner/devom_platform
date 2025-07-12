@@ -4,10 +4,15 @@ import com.devom.network.models.BaseResponse
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.get
 import com.russhwolf.settings.set
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -56,7 +61,18 @@ internal object TokenManager {
      * gets refresh token
      */
     suspend fun refreshToken(): String? = runCatching {
-        val response = NetworkClient.ktorClient.post(NetworkClient.config.accessTokenEndpoint.orEmpty()) {
+        val refreshClient = HttpClient {
+            install(ContentNegotiation) { json(NetworkClient.config.jsonConfig) }
+            install(HttpTimeout) {
+                requestTimeoutMillis = NetworkClient.config.requestTimeoutMillis
+            }
+            install(Logging) {
+                logger = NetworkClient.config.logger
+                level = NetworkClient.config.logLevel
+            }
+        }
+
+        val response = refreshClient.post(NetworkClient.config.accessTokenEndpoint.orEmpty()) {
             setBody(mapOf("refresh_token" to refreshToken))
         }
 
@@ -76,6 +92,7 @@ internal object TokenManager {
             else -> throw Exception("Session Expired")
         }
     }.getOrNull()
+
 
 
 

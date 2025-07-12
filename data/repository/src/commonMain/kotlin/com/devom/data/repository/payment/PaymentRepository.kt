@@ -7,7 +7,11 @@ import com.devom.data.server.payment.PaymentRemoteDataSourceImpl
 import com.devom.models.payment.AddWalletBalanceRequest
 import com.devom.models.payment.GetWalletBalanceResponse
 import com.devom.models.payment.GetWalletTransactionsResponse
+import com.devom.models.payment.RazorpayOrderRequest
+import com.devom.models.payment.RazorpayOrderResponse
 import com.devom.models.payment.UserBankDetails
+import com.devom.models.payment.VerifyTransactionRequest
+import com.devom.models.payment.VerifyTransactionResponse
 import com.devom.utils.cachepolicy.CachePolicy
 import com.devom.utils.flow.apiFlow
 import com.devom.utils.flow.cacheAwareFlow
@@ -31,7 +35,10 @@ interface PaymentRepository {
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
     ): Flow<ResponseResult<UserBankDetails>>
 
-    suspend fun addWalletBalance(request: AddWalletBalanceRequest) : Flow<ResponseResult<String>>
+    suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>>
+    suspend fun createOrder(input: RazorpayOrderRequest): Flow<ResponseResult<RazorpayOrderResponse>>
+    suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>>
+
 }
 
 class PaymentRepositoryImpl() : PaymentRepository {
@@ -76,7 +83,18 @@ class PaymentRepositoryImpl() : PaymentRepository {
         saveCache = { paymentLocalDataSource.saveBankDetails(userId, it) }
     )
 
-    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>>  = apiFlow {
-        paymentRemoteDataSource.addWalletBalance(request)
-    }
+    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>> =
+        apiFlow {
+            paymentRemoteDataSource.addWalletBalance(request)
+        }
+
+    override suspend fun createOrder(input: RazorpayOrderRequest): Flow<ResponseResult<RazorpayOrderResponse>> =
+        apiFlow {
+            paymentRemoteDataSource.createOrder(input)
+        }
+
+    override suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>> =
+        apiFlow {
+            paymentRemoteDataSource.verifyTransaction(inout)
+        }
 }
