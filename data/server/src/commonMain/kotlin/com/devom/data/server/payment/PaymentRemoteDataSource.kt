@@ -17,6 +17,7 @@ import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.get
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders.ContentDisposition
@@ -73,7 +74,7 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
         }.toResponseResult()
 
     override suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>> =
-        ktorClient.post(PaymentEndpoints.VerifyTransaction) {
+        ktorClient.put(PaymentEndpoints.VerifyTransaction) {
             setBody(inout)
         }.toResponseResult()
 

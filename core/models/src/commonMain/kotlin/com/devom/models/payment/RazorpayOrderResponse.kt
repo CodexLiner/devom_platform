@@ -26,5 +26,4 @@ data class RazorpayOrderResponse(
     @SerialName("offer_id")
     val offerId: String? = null,
 
-    val notes: Map<String, String>? = null
 )
