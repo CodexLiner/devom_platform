@@ -92,3 +92,7 @@ suspend actual fun String?.getThumbnail(): ImageBitmap? = withContext(Dispatcher
         null
     }
 }
+
+actual fun String?.streamVideo() {
+
+}
