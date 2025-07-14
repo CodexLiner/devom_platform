@@ -3,13 +3,13 @@ package com.devom.network.utils
 import com.devom.network.NetworkClient
 import com.devom.network.models.BaseResponse
 import com.devom.utils.network.ResponseResult
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -32,9 +32,14 @@ inline fun <reified T> HttpResponse.toResponseResult(): Flow<ResponseResult<T>> 
                 code = status.value
             )
         }
-    }.getOrElse {
-        ResponseResult.Error(message = it.message ?: "Something went wrong", code = status.value)
+    }.getOrElse { throwable ->
+        val message = when {
+            throwable is ResponseException -> throwable.response.status.description
+            else -> "Something went wrong"
+        }
+        ResponseResult.Error(message = message, code = status.value)
     }
+
     emit(result)
 }
 

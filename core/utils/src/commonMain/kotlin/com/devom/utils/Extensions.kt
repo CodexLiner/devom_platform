@@ -2,3 +2,12 @@ package com.devom.utils
 
 data class Contact(val name: String, val phoneNumber: String)
 expect fun getContacts(): List<Contact>
+expect fun toClipBoard(text: String)
+
+fun String.maskPhoneNumber(): String {
+    if (this.length < 6) return this // Not enough characters to mask
+    val start = this.take(3)
+    val end = this.takeLast(2)
+    val masked = "*".repeat(this.length - 5)
+    return "$start$masked$end"
+}

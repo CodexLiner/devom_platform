@@ -1,15 +1,18 @@
 package com.devom.utils
+
 import platform.Contacts.*
 import kotlinx.cinterop.*
+import platform.UIKit.UIPasteboard
 
 
 @OptIn(ExperimentalForeignApi::class)
 actual fun getContacts(): List<Contact> {
     val contacts = mutableListOf<Contact>()
     val store = CNContactStore()
-    val keysToFetch = listOf(CNContactGivenNameKey, CNContactFamilyNameKey, CNContactPhoneNumbersKey)
+    val keysToFetch =
+        listOf(CNContactGivenNameKey, CNContactFamilyNameKey, CNContactPhoneNumbersKey)
     val fetchRequest = CNContactFetchRequest(keysToFetch)
-    store.enumerateContactsWithFetchRequest(fetchRequest , null) { contact , _ ->
+    store.enumerateContactsWithFetchRequest(fetchRequest, null) { contact, _ ->
         val name = "${contact?.givenName} ${contact?.familyName}"
         contact?.phoneNumbers?.forEach { phoneNumber ->
             phoneNumber?.let {
@@ -19,4 +22,8 @@ actual fun getContacts(): List<Contact> {
     }
 
     return contacts
+}
+
+actual fun toClipBoard(text: String) {
+    UIPasteboard.generalPasteboard.string = text
 }

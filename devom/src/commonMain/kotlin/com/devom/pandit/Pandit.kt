@@ -20,4 +20,5 @@ class Pandit {
     val removePanditPoojaMappingUseCase by lazy { com.devom.domain.pandit.RemovePanditPoojaMappingUseCase() }
     val removeAndUpdateItemsInBookingUseCase by lazy { com.devom.domain.panditslots.RemoveAndAddPoojaItemUseCase() }
     val getAllPanditByPoojaId by lazy { com.devom.domain.panditslots.GetAllPanditByPoojaId() }
+    val verifyPoojaUseCase by lazy { com.devom.domain.panditslots.VerifyPoojaUseCase() }
 }

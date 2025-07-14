@@ -13,6 +13,7 @@ import com.devom.models.slots.GetAvailableSlotsResponse
 import com.devom.models.slots.GetBookingsResponse
 import com.devom.models.slots.RemoveAndUpdatePoojaItemRequest
 import com.devom.models.slots.UpdateBookingStatusInput
+import com.devom.models.slots.VerifyPoojaInput
 import com.devom.utils.flow.apiFlow
 import com.devom.utils.flow.cacheAwareFlow
 import com.devom.utils.network.ResponseResult
@@ -30,6 +31,8 @@ interface PanditSlotsRepository {
     suspend fun getBookingById(bookingId: String): Flow<ResponseResult<GetBookingsResponse>>
     suspend fun getAllPanditByPoojaId(poojaId: Int): Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>
     suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
+    suspend fun verifyBooking(input : VerifyPoojaInput): Flow<ResponseResult<String>>
+
     suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,
         input: RemoveAndUpdatePoojaItemRequest,
@@ -78,6 +81,10 @@ class PanditSlotsRepositoryImpl : PanditSlotsRepository {
         apiFlow {
             panditSlotsRemoteDataSource.removePanditSlot(slotId)
         }
+
+    override suspend fun verifyBooking(input: VerifyPoojaInput): Flow<ResponseResult<String>> = apiFlow {
+        panditSlotsRemoteDataSource.verifyBooking(input)
+    }
 
     override suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,

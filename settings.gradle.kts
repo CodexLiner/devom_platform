@@ -1,4 +1,4 @@
-rootProject.name = "PandijtApp"
+rootProject.name = "Devom Platform"
 
 pluginManagement {
     repositories {

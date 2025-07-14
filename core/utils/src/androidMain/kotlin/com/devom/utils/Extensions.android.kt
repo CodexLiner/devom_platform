@@ -2,9 +2,13 @@ package com.devom.utils
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.ContactsContract
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.devom.utils.share.UtilsApp
 
@@ -60,4 +64,11 @@ private fun Context.getContactList(): List<Contact> {
     } else Application.showToast("Please Allow Contact Permission")
 
     return contacts
+}
+
+@RequiresApi(Build.VERSION_CODES.M)
+actual fun toClipBoard(text: String) {
+    val clipboard = UtilsApp.applicationContext.getSystemService(ClipboardManager::class.java)
+    val cl = ClipData.newPlainText(text , text)
+    clipboard.setPrimaryClip(cl)
 }

@@ -9,6 +9,7 @@ import com.devom.models.slots.GetAvailableSlotsResponse
 import com.devom.models.slots.GetBookingsResponse
 import com.devom.models.slots.RemoveAndUpdatePoojaItemRequest
 import com.devom.models.slots.UpdateBookingStatusInput
+import com.devom.models.slots.VerifyPoojaInput
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toResponseResult
 import com.devom.utils.network.ResponseResult
@@ -26,6 +27,7 @@ interface PanditSlotsRemoteDataSource {
     suspend fun getBookings(): Flow<ResponseResult<List<GetBookingsResponse>>>
     suspend fun getAllPanditByPoojaId(poojaId : Int) : Flow<ResponseResult<List<GetAllPanditByPoojaIdResponse>>>
     suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
+    suspend fun verifyBooking(input : VerifyPoojaInput): Flow<ResponseResult<String>>
     suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,
         input: RemoveAndUpdatePoojaItemRequest,
@@ -57,6 +59,10 @@ class PanditSlotsRemoteDataSourceImpl() : PanditSlotsRemoteDataSource {
 
     override suspend fun removePanditSlot(slotId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>> =
         ktorClient.delete(PanditSlotsEndpoints.RemovePanditSlot.plus("/$slotId")).toResponseResult()
+
+    override suspend fun verifyBooking(input: VerifyPoojaInput): Flow<ResponseResult<String>> {
+        return ktorClient.put(PanditSlotsEndpoints.VerifyBooking) { setBody(input) }.toResponseResult()
+    }
 
     override suspend fun removeAndUpdateItemsInBooking(
         bookingId: String,

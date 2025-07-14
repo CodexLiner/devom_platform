@@ -8,6 +8,13 @@ data class RazorpayOrderRequest(
     val amount: Int,
     val currency: String,
     val receipt: String,
-    val notes: Map<String, String>? = null,
+    val notes: Notes,
     val customField: String? = null
+)
+
+@Serializable
+data class Notes(
+    val customer_name: String,
+    val user_id: String,
+    val event: String
 )
