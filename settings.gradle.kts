@@ -1,4 +1,4 @@
-rootProject.name = "Devom Platform"
+rootProject.name = "DevomPlatform"
 
 pluginManagement {
     repositories {
@@ -10,6 +10,7 @@ pluginManagement {
                 includeGroupByRegex("android.*")
             }
         }
+        maven { setUrl("https://jitpack.io") }
         gradlePluginPortal()
         mavenLocal()
         mavenCentral()

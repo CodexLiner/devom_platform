@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.multiplatform)
     alias(libs.plugins.android.library)
+    alias(libs.plugins.compose)
+    alias(libs.plugins.compose.compiler)
     id("com.vanniktech.maven.publish") version "0.32.0"
 }
 
@@ -22,10 +24,13 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
+            implementation(compose.ui)
         }
         androidMain.dependencies {
             implementation(libs.androidx.startup.runtime)
             implementation(libs.androidx.core.ktx)
+            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-core:1.0.19")
+            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-native:1.0.19")
         }
         iosMain.dependencies {
 
