@@ -10,6 +10,7 @@ import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.provider.ContactsContract
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.ContextCompat
@@ -17,10 +18,20 @@ import com.devom.utils.share.UtilsApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import wseemann.media.FFmpegMediaMetadataRetriever
+import android.net.Uri
+import androidx.compose.runtime.*
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 
 actual fun getContacts(): List<Contact> {
     return UtilsApp.applicationContext.getContactList()
 }
+
 
 @SuppressLint("Recycle", "Range")
 private fun Context.getContactList(): List<Contact> {
@@ -84,7 +95,7 @@ suspend actual fun String?.getThumbnail(): ImageBitmap? = withContext(Dispatcher
     try {
         val retriever = FFmpegMediaMetadataRetriever()
         retriever.setDataSource(this@getThumbnail)
-        val bitmap = retriever.getFrameAtTime(1_000_000)
+        val bitmap = retriever.getFrameAtTime(800_000)
         retriever.release()
         bitmap?.asImageBitmap()
     } catch (e: Exception) {
@@ -93,6 +104,39 @@ suspend actual fun String?.getThumbnail(): ImageBitmap? = withContext(Dispatcher
     }
 }
 
-actual fun String?.streamVideo() {
 
+@Composable
+actual fun String?.StreamVideo() {
+    val context = LocalContext.current
+
+    if (this.isNullOrBlank()) return
+
+    val videoUrl = this
+
+    val exoPlayer = remember {
+        ExoPlayer.Builder(context).build().apply {
+            val mediaItem = MediaItem.fromUri(videoUrl.toUri())
+            setMediaItem(mediaItem)
+            prepare()
+            playWhenReady = true
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            exoPlayer.release()
+        }
+    }
+
+    AndroidView(
+        factory = {
+            PlayerView(it).apply {
+                player = exoPlayer
+                useController = true
+            }
+        },
+        update = {
+            it.player = exoPlayer
+        }
+    )
 }

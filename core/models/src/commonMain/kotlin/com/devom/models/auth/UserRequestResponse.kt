@@ -15,7 +15,7 @@ data class UserRequestResponse(
     @SerialName("referral_code") var referralCode: String = "",
     @SerialName("verified") var verified: String = "",
     @SerialName("profile_completion") var profileCompletion: Int = 0,
-    @SerialName("review_rating") var reviewRating: Int = 0,
+    @SerialName("review_rating") var reviewRating: Float = 0f,
     @SerialName("date_of_birth") var dateOfBirth: String = "",
     @SerialName("address") var address: String = "",
     @SerialName("profile_picture_url") val profilePictureUrl: String? = null,

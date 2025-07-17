@@ -1,5 +1,6 @@
 package com.devom.utils
 
+import androidx.compose.runtime.Composable
 import platform.Contacts.*
 import kotlinx.cinterop.*
 import platform.UIKit.UIPasteboard
@@ -26,4 +27,9 @@ actual fun getContacts(): List<Contact> {
 
 actual fun toClipBoard(text: String) {
     UIPasteboard.generalPasteboard.string = text
+}
+
+@Composable
+actual fun String?.StreamVideo() {
+
 }
