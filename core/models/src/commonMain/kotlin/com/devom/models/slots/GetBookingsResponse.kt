@@ -27,6 +27,10 @@ data class GetBookingsResponse(
     @SerialName("end_pin") val endPin: String = "",
     @SerialName("start_time") val startTime: String = "",
     @SerialName("end_time") val endTime: String = "",
+    @SerialName("is_wtih_item") val isWithItem : Int = 0,
+    @SerialName("payment_mode") val isPaid : Int = 0,
+    @SerialName("is_urgent") val isUrgent : Int = 0,
+    @SerialName("total_amount") val totalAmount : Float = 0f,
 )
 
 @Serializable

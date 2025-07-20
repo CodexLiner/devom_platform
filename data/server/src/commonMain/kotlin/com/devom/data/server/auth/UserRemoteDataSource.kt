@@ -3,6 +3,7 @@ package com.devom.data.server.auth
 import com.devom.data.server.endpoints.AuthEndpoints
 import com.devom.models.GenericResponse
 import com.devom.models.auth.CreateUserResponse
+import com.devom.models.auth.GoogleSignInRequest
 import com.devom.models.auth.LoginWithOtpRequest
 import com.devom.models.auth.SaveUserDeviceTokenRequest
 import com.devom.models.auth.UserRequestResponse
@@ -27,6 +28,7 @@ interface UserRemoteDataSource {
     suspend fun loginWithOtp(credentials: LoginWithOtpRequest): Flow<ResponseResult<UserRequestResponse>>
     suspend fun generateOtp(body: Map<String, String>): Flow<ResponseResult<GenericResponse>>
     suspend fun getUser(params: Map<String, Any>): Flow<ResponseResult<UserRequestResponse>>
+    suspend fun googleSignIn(input: GoogleSignInRequest): Flow<ResponseResult<UserRequestResponse>>
     suspend fun getUserProfile(): Flow<ResponseResult<UserRequestResponse>>
     suspend fun updateUserProfile(
         user: UserRequestResponse,
@@ -66,6 +68,9 @@ class UserRemoteDataSourceImpl : UserRemoteDataSource {
         ktorClient.get(AuthEndpoints.GetUser) {
             setParams(params)
         }.toResponseResult()
+
+    override suspend fun googleSignIn(input: GoogleSignInRequest): Flow<ResponseResult<UserRequestResponse>> =
+        ktorClient.post(AuthEndpoints.GoogleSignIn) { setBody(input) }.toResponseResult()
 
     override suspend fun getUserProfile(): Flow<ResponseResult<UserRequestResponse>> =
         ktorClient.get(AuthEndpoints.GetUserProfile).toResponseResult()

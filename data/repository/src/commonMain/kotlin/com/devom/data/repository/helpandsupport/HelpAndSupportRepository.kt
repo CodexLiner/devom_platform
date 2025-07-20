@@ -11,7 +11,7 @@ import com.devom.utils.network.ResponseResult
 import kotlinx.coroutines.flow.Flow
 
 interface HelpAndSupportRepository {
-    suspend fun getAllTickets(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<List<GetAllTicketsResponse>>>
+    suspend fun getAllTickets(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork , userId : String?): Flow<ResponseResult<List<GetAllTicketsResponse>>>
     suspend fun createTicket(createTicketRequest: CreateTicketRequest): Flow<ResponseResult<String>>
     suspend fun getTicketDetails(ticketId: String): Flow<ResponseResult<GetAllTicketsResponse>>
 }
@@ -20,12 +20,15 @@ class HelpAndSupportRepositoryImpl : HelpAndSupportRepository {
     private val helpAndSupportRemoteDataSource = HelpAndSupportRemoteDataSourceImpl()
     private val helpAndSupportLocalDataSource = HelpAndSupportLocalDataSourceImpl()
 
-    override suspend fun getAllTickets(cachePolicy: CachePolicy): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
+    override suspend fun getAllTickets(
+        cachePolicy: CachePolicy,
+        userId: String?
+    ): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
         cacheAwareFlow(
             cachePolicy = cachePolicy,
-            fetchCache = { helpAndSupportLocalDataSource.getAllTickets() },
-            saveCache = { helpAndSupportLocalDataSource.saveAllTickets(it) },
-            fetchNetwork = { helpAndSupportRemoteDataSource.getAllTickets() })
+            fetchCache = { helpAndSupportLocalDataSource.getAllTickets(userId) },
+            saveCache = { helpAndSupportLocalDataSource.saveAllTickets(it , userId) },
+            fetchNetwork = { helpAndSupportRemoteDataSource.getAllTickets(userId) })
 
     override suspend fun createTicket(createTicketRequest: CreateTicketRequest): Flow<ResponseResult<String>> =
         apiFlow {

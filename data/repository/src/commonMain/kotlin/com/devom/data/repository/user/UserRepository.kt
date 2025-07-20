@@ -4,6 +4,7 @@ import com.devom.data.cache.user.UserLocalDataSourceImpl
 import com.devom.data.server.auth.UserRemoteDataSourceImpl
 import com.devom.models.GenericResponse
 import com.devom.models.auth.CreateUserResponse
+import com.devom.models.auth.GoogleSignInRequest
 import com.devom.models.auth.LoginWithOtpRequest
 import com.devom.models.auth.SaveUserDeviceTokenRequest
 import com.devom.models.auth.UserRequestResponse
@@ -19,6 +20,8 @@ interface UserRepository {
     suspend fun loginWithOtp(credentials : LoginWithOtpRequest) : Flow<ResponseResult<UserRequestResponse>>
     suspend fun generateOtp(body : Map<String , String>) : Flow<ResponseResult<GenericResponse>>
     suspend fun getUser(params : Map<String , Any>) : Flow<ResponseResult<UserRequestResponse>>
+    suspend fun googleSignIn(input: GoogleSignInRequest): Flow<ResponseResult<UserRequestResponse>>
+
     suspend fun updateUserProfile(user : UserRequestResponse, image: ByteArray? = null) : Flow<ResponseResult<UserRequestResponse>>
     suspend fun getUserProfile(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork) : Flow<ResponseResult<UserRequestResponse>>
 }
@@ -49,6 +52,10 @@ class UserRepositoryImpl : UserRepository {
 
     override suspend fun getUser(params : Map<String , Any>): Flow<ResponseResult<UserRequestResponse>> = apiFlow {
         remoteDataSource.getUser(params)
+    }
+
+    override suspend fun googleSignIn(input: GoogleSignInRequest): Flow<ResponseResult<UserRequestResponse>> = apiFlow {
+        remoteDataSource.googleSignIn(input)
     }
 
     override suspend fun updateUserProfile(

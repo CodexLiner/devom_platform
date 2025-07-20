@@ -17,15 +17,19 @@ import io.ktor.http.HttpHeaders
 import kotlinx.coroutines.flow.Flow
 
 interface HelpAndSupportRemoteDataSource {
-    suspend fun getAllTickets(): Flow<ResponseResult<List<GetAllTicketsResponse>>>
+    suspend fun getAllTickets(userId: String?): Flow<ResponseResult<List<GetAllTicketsResponse>>>
     suspend fun createTicket(createTicketRequest: CreateTicketRequest): Flow<ResponseResult<String>>
     suspend fun getTicketDetails(ticketId: String): Flow<ResponseResult<GetAllTicketsResponse>>
 }
 
 class HelpAndSupportRemoteDataSourceImpl() : HelpAndSupportRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
-    override suspend fun getAllTickets(): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
-        ktorClient.get(HelpAndSupportEndpoints.GetAllTickets).toResponseResult()
+    override suspend fun getAllTickets(userId: String?): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
+        ktorClient.get(
+            HelpAndSupportEndpoints.GetAllTickets.plus(
+                "/${userId ?: ""}"
+            )
+        ).toResponseResult()
 
     override suspend fun createTicket(createTicketRequest: CreateTicketRequest): Flow<ResponseResult<String>> =
         ktorClient.post(HelpAndSupportEndpoints.CreateTicket) {

@@ -9,6 +9,7 @@ object AuthEndpoints {
     const val GetUserProfile = "/users"
 
     const val SaveUserDevice = "/users/save_token"
+    const val GoogleSignIn = "/users/google_signin"
 }
 
 object PoojaEndpoints {

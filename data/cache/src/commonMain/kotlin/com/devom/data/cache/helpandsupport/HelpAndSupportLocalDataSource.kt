@@ -8,16 +8,16 @@ import com.devom.utils.network.ResponseResult
 import kotlinx.coroutines.flow.Flow
 
 interface HelpAndSupportLocalDataSource {
-    suspend fun getAllTickets(): Flow<ResponseResult<List<GetAllTicketsResponse>>>
-    suspend fun saveAllTickets(data: List<GetAllTicketsResponse>)
+    suspend fun getAllTickets(userId : String?): Flow<ResponseResult<List<GetAllTicketsResponse>>>
+    suspend fun saveAllTickets(data: List<GetAllTicketsResponse> , userId : String?)
 }
 
 class HelpAndSupportLocalDataSourceImpl : HelpAndSupportLocalDataSource {
     private val cacheHelper = CacheHelper
-    override suspend fun getAllTickets(): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
-        cacheHelper.getData("getAllTickets").toCacheResult()
+    override suspend fun getAllTickets(userId: String?): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
+        cacheHelper.getData("getAllTickets$userId").toCacheResult()
 
-    override suspend fun saveAllTickets(data: List<GetAllTicketsResponse>) {
-        cacheHelper.saveData("getAllTickets", jsonConfig.encodeToString(data))
+    override suspend fun saveAllTickets(data: List<GetAllTicketsResponse>, userId: String?) {
+        cacheHelper.saveData("getAllTickets$userId", jsonConfig.encodeToString(data))
     }
 }
