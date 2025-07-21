@@ -25,6 +25,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(compose.ui)
+            api(libs.coil.network.ktor)
         }
         androidMain.dependencies {
             implementation(libs.androidx.startup.runtime)

@@ -2,12 +2,19 @@ package com.devom.utils.flow
 
 import com.devom.utils.cachepolicy.CachePolicy
 import com.devom.utils.network.ResponseResult
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.RedirectResponseException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlin.coroutines.cancellation.CancellationException
 
 fun <T> apiFlow(call: suspend () -> Flow<ResponseResult<T>>): Flow<ResponseResult<T>> = flow {
     emit(ResponseResult.Loading)
@@ -17,6 +24,23 @@ fun <T> apiFlow(call: suspend () -> Flow<ResponseResult<T>>): Flow<ResponseResul
         emit(ResponseResult.Error(e.message ?: "Unknown error", -1))
     }
 }.flowOn(Dispatchers.IO)
+
+inline fun <T> runSafe(
+    crossinline block: suspend () -> Flow<ResponseResult<T>>,
+): Flow<ResponseResult<T>> = flow {
+    try {
+        block().collect { emit(it) }
+    } catch (e: Exception) {
+        when (e) {
+            is SocketTimeoutException,
+            is HttpRequestTimeoutException,
+            is UnresolvedAddressException -> {
+                emit(ResponseResult.NetworkError)
+            }
+        }
+    }
+}.flowOn(Dispatchers.IO)
+
 
 inline fun <T> cacheAwareFlow(
     cachePolicy: CachePolicy,
