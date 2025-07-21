@@ -6,6 +6,7 @@ import com.devom.models.pooja.GetPoojaResponse
 import com.devom.models.pooja.PoojaItemMappingInput
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -23,23 +24,40 @@ interface PoojaRemoteDataSource {
 
 }
 
-class PoojaRemoteDataSourceImpl() : PoojaRemoteDataSource {
+class PoojaRemoteDataSourceImpl : PoojaRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
 
     override suspend fun getPooja(): Flow<ResponseResult<List<GetPoojaResponse>>> =
-        ktorClient.get(PoojaEndpoints.GetPooja).toResponseResult()
+        runSafe {
+            ktorClient.get(PoojaEndpoints.GetPooja).toResponseResult()
+        }
 
     override suspend fun removePooja(poojaId: String): Flow<ResponseResult<String>> =
-        ktorClient.delete(PoojaEndpoints.RemovePooja.plus("/$poojaId")).toResponseResult()
+        runSafe {
+            ktorClient.delete(PoojaEndpoints.RemovePooja.plus("/$poojaId")).toResponseResult()
+        }
 
     override suspend fun createPooja(input: CreatePoojaInput): Flow<ResponseResult<String>> =
-        ktorClient.post(PoojaEndpoints.CreatePooja){ setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(PoojaEndpoints.CreatePooja) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
-    override suspend fun updatePooja(poojaId: String, input: CreatePoojaInput, ): Flow<ResponseResult<String>> =
-        ktorClient.put(PoojaEndpoints.UpdatePooja.plus("/$poojaId")) { setBody(input) }.toResponseResult()
+    override suspend fun updatePooja(
+        poojaId: String,
+        input: CreatePoojaInput
+    ): Flow<ResponseResult<String>> =
+        runSafe {
+            ktorClient.put(PoojaEndpoints.UpdatePooja.plus("/$poojaId")) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
     override suspend fun createPoojaItemMapping(input: List<PoojaItemMappingInput>): Flow<ResponseResult<String>> =
-        ktorClient.post(PoojaEndpoints.CreatePoojaItemMapping){ setBody(input) }.toResponseResult()
-
-
+        runSafe {
+            ktorClient.post(PoojaEndpoints.CreatePoojaItemMapping) {
+                setBody(input)
+            }.toResponseResult()
+        }
 }

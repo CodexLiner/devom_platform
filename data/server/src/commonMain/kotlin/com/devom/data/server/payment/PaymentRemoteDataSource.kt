@@ -12,6 +12,7 @@ import com.devom.models.payment.VerifyTransactionResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toMap
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -39,49 +40,59 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
 
     override suspend fun getWalletBalance(userId: String): Flow<ResponseResult<GetWalletBalanceResponse>> =
-        ktorClient.get(PaymentEndpoints.GetWalletBalance.plus("/$userId")).toResponseResult()
+        runSafe {
+            ktorClient.get(PaymentEndpoints.GetWalletBalance.plus("/$userId")).toResponseResult()
+        }
 
     override suspend fun getTransactions(userId: String): Flow<ResponseResult<GetWalletTransactionsResponse>> =
-        ktorClient.get(PaymentEndpoints.GetTransactions.plus("/$userId")).toResponseResult()
+        runSafe {
+            ktorClient.get(PaymentEndpoints.GetTransactions.plus("/$userId")).toResponseResult()
+        }
 
     override suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>> =
-        ktorClient.post(PaymentEndpoints.AddBankAccount) {
-            setBody(
-                MultiPartFormDataContent(
+        runSafe {
+            ktorClient.post(PaymentEndpoints.AddBankAccount) {
+                setBody(
+                    MultiPartFormDataContent(
                     formData {
                         input.toMap().entries.map {
                             if (it.value.isNotBlank() && it.value::class != ByteArray::class) append(
-                                it.key,
-                                it.value
+                                it.key, it.value
                             )
                         }
                         append("file", input.file, Headers.build {
                             append(ContentType, "*/*")
                             append(ContentDisposition, "filename=\"${input.bankName}\"")
                         })
-                    }
-                )
+                    })
 
-            )
-        }.toResponseResult()
+                )
+            }.toResponseResult()
+        }
 
     override suspend fun getBankDetails(userId: String): Flow<ResponseResult<UserBankDetails>> =
-        ktorClient.get(PaymentEndpoints.AddBankAccount.plus("/$userId")).toResponseResult()
+        runSafe {
+            ktorClient.get(PaymentEndpoints.AddBankAccount.plus("/$userId")).toResponseResult()
+        }
 
     override suspend fun createOrder(input: RazorpayOrderRequest): Flow<ResponseResult<RazorpayOrderResponse>> =
-        ktorClient.post(PaymentEndpoints.CreateOrder) {
-            setBody(input)
-        }.toResponseResult()
+        runSafe {
+            ktorClient.post(PaymentEndpoints.CreateOrder) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
     override suspend fun verifyTransaction(inout: VerifyTransactionRequest): Flow<ResponseResult<VerifyTransactionResponse>> =
-        ktorClient.put(PaymentEndpoints.VerifyTransaction) {
-            setBody(inout)
-        }.toResponseResult()
+        runSafe {
+            ktorClient.put(PaymentEndpoints.VerifyTransaction) {
+                setBody(inout)
+            }.toResponseResult()
+        }
 
-    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>> {
-        return ktorClient.post(PaymentEndpoints.AddBalance) {
-            setBody(request)
-        }.toResponseResult()
-    }
-
+    override suspend fun addWalletBalance(request: AddWalletBalanceRequest): Flow<ResponseResult<String>> =
+        runSafe {
+            ktorClient.post(PaymentEndpoints.AddBalance) {
+                setBody(request)
+            }.toResponseResult()
+        }
 }

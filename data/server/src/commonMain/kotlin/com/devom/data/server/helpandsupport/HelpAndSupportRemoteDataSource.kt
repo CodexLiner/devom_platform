@@ -6,6 +6,7 @@ import com.devom.models.helpandsupport.GetAllTicketsResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toMap
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -22,37 +23,43 @@ interface HelpAndSupportRemoteDataSource {
     suspend fun getTicketDetails(ticketId: String): Flow<ResponseResult<GetAllTicketsResponse>>
 }
 
-class HelpAndSupportRemoteDataSourceImpl() : HelpAndSupportRemoteDataSource {
+class HelpAndSupportRemoteDataSourceImpl : HelpAndSupportRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
+
     override suspend fun getAllTickets(userId: String?): Flow<ResponseResult<List<GetAllTicketsResponse>>> =
-        ktorClient.get(
-            HelpAndSupportEndpoints.GetAllTickets.plus(
-                "/${userId ?: ""}"
-            )
-        ).toResponseResult()
+        runSafe {
+            ktorClient.get(
+                HelpAndSupportEndpoints.GetAllTickets.plus("/${userId.orEmpty()}")
+            ).toResponseResult()
+        }
 
     override suspend fun createTicket(createTicketRequest: CreateTicketRequest): Flow<ResponseResult<String>> =
-        ktorClient.post(HelpAndSupportEndpoints.CreateTicket) {
-            setBody(
-                MultiPartFormDataContent(
-                    formData {
-                        createTicketRequest.toMap().entries.map {
-                            if (it.value.isNotBlank() && it.value::class != ByteArray::class) append(
-                                it.key,
-                                it.value
-                            )
+        runSafe {
+            ktorClient.post(HelpAndSupportEndpoints.CreateTicket) {
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            createTicketRequest.toMap().entries.map {
+                                if (it.value.isNotBlank() && it.value::class != ByteArray::class) {
+                                    append(it.key, it.value)
+                                }
+                            }
+                            append("file", createTicketRequest.image, Headers.build {
+                                append(HttpHeaders.ContentType, "image/*")
+                                append(
+                                    HttpHeaders.ContentDisposition,
+                                    "filename=\"${createTicketRequest.fileName}\""
+                                )
+                            })
                         }
-                        append("file", createTicketRequest.image, Headers.build {
-                            append(HttpHeaders.ContentType, "image/*")
-                            append(
-                                HttpHeaders.ContentDisposition,
-                                "filename=\"${createTicketRequest.fileName}\""
-                            )
-                        })
-                    })
-            )
-        }.toResponseResult()
+                    )
+                )
+            }.toResponseResult()
+        }
 
     override suspend fun getTicketDetails(ticketId: String): Flow<ResponseResult<GetAllTicketsResponse>> =
-        ktorClient.get("${HelpAndSupportEndpoints.GetTicketDetails}/$ticketId").toResponseResult()
+        runSafe {
+            ktorClient.get("${HelpAndSupportEndpoints.GetTicketDetails}/$ticketId")
+                .toResponseResult()
+        }
 }

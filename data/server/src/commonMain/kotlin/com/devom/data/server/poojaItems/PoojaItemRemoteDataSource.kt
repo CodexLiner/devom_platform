@@ -6,6 +6,7 @@ import com.devom.models.poojaitems.GetPoojaItemsResponse
 import com.devom.network.NetworkClient
 import com.devom.network.utils.setParams
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -24,15 +25,32 @@ interface PoojaItemRemoteDataSource {
 class PoojaItemRemoteDataSourceImpl : PoojaItemRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
 
-    override suspend fun getPoojaItems(): Flow<ResponseResult<List<GetPoojaItemsResponse>>>  =
-        ktorClient.get(PoojaItemEndpoints.GetPoojaItems).toResponseResult()
+    override suspend fun getPoojaItems(): Flow<ResponseResult<List<GetPoojaItemsResponse>>> =
+        runSafe {
+            ktorClient.get(PoojaItemEndpoints.GetPoojaItems).toResponseResult()
+        }
 
     override suspend fun createPoojaItem(input: CreatePoojaItemInput): Flow<ResponseResult<String>> =
-        ktorClient.post(PoojaItemEndpoints.CreatePoojaItem){ setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(PoojaItemEndpoints.CreatePoojaItem) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
     override suspend fun removePoojaItem(input: Map<String, String>): Flow<ResponseResult<String>> =
-        ktorClient.delete(PoojaItemEndpoints.RemovePoojaItem){ setParams(input) }.toResponseResult()
+        runSafe {
+            ktorClient.delete(PoojaItemEndpoints.RemovePoojaItem) {
+                setParams(input)
+            }.toResponseResult()
+        }
 
-    override suspend fun updatePoojaItem(poojaItemId: String, input: CreatePoojaItemInput, ): Flow<ResponseResult<String>> =
-        ktorClient.put(PoojaItemEndpoints.UpdatePoojaItem.plus("/$poojaItemId")) { setBody(input) }.toResponseResult()
+    override suspend fun updatePoojaItem(
+        poojaItemId: String,
+        input: CreatePoojaItemInput
+    ): Flow<ResponseResult<String>> =
+        runSafe {
+            ktorClient.put(PoojaItemEndpoints.UpdatePoojaItem.plus("/$poojaItemId")) {
+                setBody(input)
+            }.toResponseResult()
+        }
 }

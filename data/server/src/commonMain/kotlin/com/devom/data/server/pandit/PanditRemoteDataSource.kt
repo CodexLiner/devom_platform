@@ -9,6 +9,7 @@ import com.devom.models.pandit.MapPanditPoojaItemInput
 import com.devom.models.pandit.UpdateBiographyInput
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -28,25 +29,40 @@ interface PanditRemoteDataSource {
 
 class PanditRemoteDataSourceImpl : PanditRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
+
     override suspend fun getPanditReviews(panditId: String): Flow<ResponseResult<GetReviewsResponse>> =
-        ktorClient.get(PanditEndpoints.GetReviews.plus("/$panditId")).toResponseResult()
+        runSafe {
+            ktorClient.get(PanditEndpoints.GetReviews.plus("/$panditId")).toResponseResult()
+        }
 
     override suspend fun createPanditReview(input: CreateReviewInput): Flow<ResponseResult<String>> =
-        ktorClient.post(PanditEndpoints.CreateReview) { setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(PanditEndpoints.CreateReview) { setBody(input) }.toResponseResult()
+        }
 
     override suspend fun updateBiography(input: UpdateBiographyInput): Flow<ResponseResult<String>> =
-        ktorClient.post(PanditEndpoints.UpdateBiography) { setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(PanditEndpoints.UpdateBiography) { setBody(input) }.toResponseResult()
+        }
 
     override suspend fun getBiography(userId: String): Flow<ResponseResult<GetBiographyResponse>> =
-        ktorClient.get(PanditEndpoints.GetBiography.plus("/$userId")).toResponseResult()
+        runSafe {
+            ktorClient.get(PanditEndpoints.GetBiography.plus("/$userId")).toResponseResult()
+        }
 
     override suspend fun mapPanditPoojaItem(input: MapPanditPoojaItemInput): Flow<ResponseResult<String>> =
-        ktorClient.post(PanditEndpoints.MapPanditPoojaItem) { setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(PanditEndpoints.MapPanditPoojaItem) { setBody(input) }.toResponseResult()
+        }
 
     override suspend fun getPanditPooja(userId: String): Flow<ResponseResult<List<GetPanditPoojaResponse>>> =
-        ktorClient.get(PanditEndpoints.GetPanditPooja.plus("/$userId/poojas")).toResponseResult()
+        runSafe {
+            ktorClient.get(PanditEndpoints.GetPanditPooja.plus("/$userId/poojas")).toResponseResult()
+        }
 
     override suspend fun removePanditPoojaMapping(input: MapPanditPoojaItemInput): Flow<ResponseResult<String>> =
-        ktorClient.delete(PanditEndpoints.RemovePanditPoojaMapping) { setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.delete(PanditEndpoints.RemovePanditPoojaMapping) { setBody(input) }.toResponseResult()
+        }
 }
 

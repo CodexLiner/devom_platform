@@ -11,6 +11,7 @@ import com.devom.network.NetworkClient
 import com.devom.network.utils.setParams
 import com.devom.network.utils.toMap
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -39,65 +40,78 @@ interface UserRemoteDataSource {
 class UserRemoteDataSourceImpl : UserRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
 
-    /**
-     * @param user
-     * @return Flow<ResponseResult<CreateUserResponse>>
-     */
     override suspend fun signUp(user: UserRequestResponse): Flow<ResponseResult<CreateUserResponse>> =
-        ktorClient.post(AuthEndpoints.SignUp) { setBody(user) }.toResponseResult()
+        runSafe {
+            ktorClient.post(AuthEndpoints.SignUp) {
+                setBody(user)
+            }.toResponseResult()
+        }
 
-    override suspend fun saveDeviceToken(input: SaveUserDeviceTokenRequest): Flow<ResponseResult<String>> {
-        return ktorClient.put(AuthEndpoints.SaveUserDevice) { setBody(input) }.toResponseResult()
-    }
+    override suspend fun saveDeviceToken(input: SaveUserDeviceTokenRequest): Flow<ResponseResult<String>> =
+        runSafe {
+            ktorClient.put(AuthEndpoints.SaveUserDevice) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
-    /**
-     * @param credentials
-     * @return Flow<ResponseResult<UserResponse>>
-     */
     override suspend fun loginWithOtp(credentials: LoginWithOtpRequest): Flow<ResponseResult<UserRequestResponse>> =
-        ktorClient.post(AuthEndpoints.LoginWithOtp) { setBody(credentials) }.toResponseResult()
+        runSafe {
+            ktorClient.post(AuthEndpoints.LoginWithOtp) {
+                setBody(credentials)
+            }.toResponseResult()
+        }
 
-    /**
-     * @param body
-     * @return Flow<ResponseResult<String>>
-     */
     override suspend fun generateOtp(body: Map<String, String>): Flow<ResponseResult<GenericResponse>> =
-        ktorClient.post(AuthEndpoints.GenerateOtp) { setBody(body) }.toResponseResult()
+        runSafe {
+            ktorClient.post(AuthEndpoints.GenerateOtp) {
+                setBody(body)
+            }.toResponseResult()
+        }
 
     override suspend fun getUser(params: Map<String, Any>): Flow<ResponseResult<UserRequestResponse>> =
-        ktorClient.get(AuthEndpoints.GetUser) {
-            setParams(params)
-        }.toResponseResult()
+        runSafe {
+            ktorClient.get(AuthEndpoints.GetUser) {
+                setParams(params)
+            }.toResponseResult()
+        }
 
     override suspend fun googleSignIn(input: GoogleSignInRequest): Flow<ResponseResult<UserRequestResponse>> =
-        ktorClient.post(AuthEndpoints.GoogleSignIn) { setBody(input) }.toResponseResult()
+        runSafe {
+            ktorClient.post(AuthEndpoints.GoogleSignIn) {
+                setBody(input)
+            }.toResponseResult()
+        }
 
     override suspend fun getUserProfile(): Flow<ResponseResult<UserRequestResponse>> =
-        ktorClient.get(AuthEndpoints.GetUserProfile).toResponseResult()
+        runSafe {
+            ktorClient.get(AuthEndpoints.GetUserProfile).toResponseResult()
+        }
 
     override suspend fun updateUserProfile(
         user: UserRequestResponse,
         image: ByteArray?,
     ): Flow<ResponseResult<UserRequestResponse>> =
-        ktorClient.put(AuthEndpoints.UpdateUserProfile) {
-            setBody(
-                MultiPartFormDataContent(
-                    formData {
-                        user.toMap().entries.map {
-                            if (it.value.isNotBlank() && it.value::class != ByteArray::class)
-                                append(it.key, it.value)
+        runSafe {
+            ktorClient.put(AuthEndpoints.UpdateUserProfile) {
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            user.toMap().entries.map {
+                                if (it.value.isNotBlank() && it.value::class != ByteArray::class)
+                                    append(it.key, it.value)
+                            }
+                            image?.let {
+                                append("file", it, Headers.build {
+                                    append(HttpHeaders.ContentType, "image/*")
+                                    append(
+                                        HttpHeaders.ContentDisposition,
+                                        "filename=\"${user.imageFileName}\""
+                                    )
+                                })
+                            }
                         }
-                        image?.let {
-                            append("file", it, Headers.build {
-                                append(HttpHeaders.ContentType, "image/*")
-                                append(
-                                    HttpHeaders.ContentDisposition,
-                                    "filename=\"${user.imageFileName}\""
-                                )
-                            })
-                        }
-                    }
+                    )
                 )
-            )
-        }.toResponseResult()
+            }.toResponseResult()
+        }
 }

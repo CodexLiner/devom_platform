@@ -6,6 +6,7 @@ import com.devom.models.category.GetCategoryResponse
 import com.devom.models.category.UpdateCategoryInput
 import com.devom.network.NetworkClient
 import com.devom.network.utils.toResponseResult
+import com.devom.utils.flow.runSafe
 import com.devom.utils.network.ResponseResult
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -21,21 +22,32 @@ interface CategoryRemoteDataSource {
     suspend fun updateCategory(id: String, input: UpdateCategoryInput): Flow<ResponseResult<String>>
 }
 
-class CategoryRemoteDataSourceImpl() : CategoryRemoteDataSource {
+class CategoryRemoteDataSourceImpl : CategoryRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
 
     override suspend fun getCategories(): Flow<ResponseResult<List<GetCategoryResponse>>> =
-        ktorClient.get(CategoryEndpoints.GetCategories).toResponseResult()
+        runSafe {
+            ktorClient.get(CategoryEndpoints.GetCategories).toResponseResult()
+        }
 
     override suspend fun removeCategory(categoryId: String): Flow<ResponseResult<String>> =
-        ktorClient.delete(CategoryEndpoints.GetCategories.plus("/$categoryId"))
-            .toResponseResult()
+        runSafe {
+            ktorClient.delete(CategoryEndpoints.GetCategories.plus("/$categoryId"))
+                .toResponseResult()
+        }
 
     override suspend fun createCategory(
         input: CreateCategoryInput,
-    ): Flow<ResponseResult<String>> = ktorClient.post(CategoryEndpoints.CreateCategory) { setBody(input) }.toResponseResult()
+    ): Flow<ResponseResult<String>> = runSafe {
+        ktorClient.post(CategoryEndpoints.CreateCategory) {
+            setBody(input)
+        }.toResponseResult()
+    }
 
     override suspend fun updateCategory(id: String, input: UpdateCategoryInput): Flow<ResponseResult<String>> =
-        ktorClient.put(CategoryEndpoints.UpdateCategory.plus("/$id")) { setBody(input) }.toResponseResult()
-
+        runSafe {
+            ktorClient.put(CategoryEndpoints.UpdateCategory.plus("/$id")) {
+                setBody(input)
+            }.toResponseResult()
+        }
 }
