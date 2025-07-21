@@ -28,14 +28,14 @@ inline fun <reified T> HttpResponse.toResponseResult(): Flow<ResponseResult<T>> 
             status.isSuccess() && parsed.data == null -> ResponseResult.SuccessNothing
             status.value == 401 -> ResponseResult.SuccessNothing
             else -> ResponseResult.Error(
-                message = parsed.message.takeIf { it.isNotBlank() } ?: "Something went wrong",
+                message = parsed.message.takeIf { it.isNotBlank() }.orEmpty(),
                 code = status.value
             )
         }
     }.getOrElse { throwable ->
         val message = when {
             throwable is ResponseException -> throwable.response.status.description
-            else -> "Something went wrong"
+            else -> ""
         }
         ResponseResult.Error(message = message, code = status.value)
     }
