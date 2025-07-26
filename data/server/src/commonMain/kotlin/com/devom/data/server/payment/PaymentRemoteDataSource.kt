@@ -61,7 +61,7 @@ class PaymentRemoteDataSourceImpl : PaymentRemoteDataSource {
                             )
                         }
                         append("file", input.file, Headers.build {
-                            append(ContentType, "*/*")
+                            append(ContentType, "image/*")
                             append(ContentDisposition, "filename=\"${input.bankName}\"")
                         })
                     })

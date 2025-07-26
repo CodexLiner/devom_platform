@@ -365,3 +365,27 @@ fun Long.getRemainingTime(
     }
     return ""
 }
+
+fun String?.convertToAmPm(): String {
+    if (this.isNullOrBlank()) return "12:00 AM"
+
+    return try {
+        val time = LocalTime.parse(this)
+        val hour = time.hour
+        val minute = time.minute
+
+        val amPm = if (hour < 12) "AM" else "PM"
+        val hour12 = when {
+            hour == 0 || hour == 12 -> 12
+            hour > 12 -> hour - 12
+            else -> hour
+        }
+
+        val hourStr = hour12.toString().padStart(2, '0')
+        val minuteStr = minute.toString().padStart(2, '0')
+
+        "$hourStr:$minuteStr $amPm"
+    } catch (e: Exception) {
+        "12:00 AM" // Fallback for invalid input
+    }
+}
