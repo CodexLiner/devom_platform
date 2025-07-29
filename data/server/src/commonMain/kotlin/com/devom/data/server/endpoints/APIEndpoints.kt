@@ -36,6 +36,7 @@ object PanditSlotsEndpoints {
     const val GetBookingById = "/pandit/booking"
     const val VerifyBooking = "/pandit/verify_pooja_otp"
     const val RemovePanditSlot = "/pandit/slot"
+    const val CancelBooking = "/slot/cancel-booking"
     const val RemoveAndUpdateItemsInBooking = "/pandit"
     const val GetAllPanditByPoojaId = "/pandit"
 
@@ -72,8 +73,7 @@ object PaymentEndpoints {
     const val AddBalance = "/payment/add_amount"
     const val CreateOrder = "/payment/create_order"
     const val VerifyTransaction = "/payment/verify"
-
-
+    const val Withdraw = "/payment/withdraw"
 }
 
 object NotificationsEndpoints {

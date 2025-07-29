@@ -8,3 +8,6 @@ INSERT OR REPLACE INTO LocalData(id, content) VALUES (?, ?);
 
 getLocalDataById:
 SELECT * FROM LocalData WHERE id = ?;
+
+deleteLocalData:
+DELETE FROM LocalData;

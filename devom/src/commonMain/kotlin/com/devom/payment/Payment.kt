@@ -8,5 +8,5 @@ class Payment {
     val addWalletBalanceUseCase by lazy { com.devom.domain.payment.AddWalletBalanceUseCase() }
     val createOrderUseCase by lazy { com.devom.domain.payment.CreateOrderUseCase() }
     val verifyTransactionUseCase by lazy { com.devom.domain.payment.VerifyTransactionUseCase() }
-
+    val withdrawMoneyUseCase by lazy { com.devom.domain.payment.WithdrawMoneyUseCase() }
 }

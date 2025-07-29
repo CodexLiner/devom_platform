@@ -23,6 +23,8 @@ interface OtherLocalDataSource {
     ): Flow<ResponseResult<List<City>>>
 
     suspend fun saveAllCities(countryCode: String, stateCode: String, data: List<City>)
+
+    fun clearCache()
 }
 
 class OtherLocalDataSourceImpl : OtherLocalDataSource {
@@ -58,4 +60,6 @@ class OtherLocalDataSourceImpl : OtherLocalDataSource {
         stateCode: String,
         data: List<City>,
     ) = cacheHelper.saveData("getAllCities$countryCode$stateCode", jsonConfig.encodeToString(data))
+
+    override fun clearCache() = cacheHelper.clearCache()
 }

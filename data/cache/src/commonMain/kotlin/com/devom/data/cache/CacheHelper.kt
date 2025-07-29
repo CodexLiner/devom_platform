@@ -14,4 +14,8 @@ object CacheHelper {
     fun getData(methodName: String): String? {
         return queries.getLocalDataById(methodName).executeAsOneOrNull()?.content
     }
+
+    fun clearCache() {
+        queries.deleteLocalData()
+    }
 }

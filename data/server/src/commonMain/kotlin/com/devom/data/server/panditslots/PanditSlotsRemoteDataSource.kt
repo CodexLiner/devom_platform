@@ -3,6 +3,7 @@ package com.devom.data.server.panditslots
 import com.devom.data.server.endpoints.PanditSlotsEndpoints
 import com.devom.models.slots.BookPanditSlotInput
 import com.devom.models.slots.BookPanditSlotResponse
+import com.devom.models.slots.CancelBookingInput
 import com.devom.models.slots.CreatePanditSlotInput
 import com.devom.models.slots.GetAllPanditByPoojaIdResponse
 import com.devom.models.slots.GetAvailableSlotsResponse
@@ -22,6 +23,8 @@ import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
 
 interface PanditSlotsRemoteDataSource {
+
+    suspend fun cancelBooking(cancelBookingInput: CancelBookingInput) : Flow<ResponseResult<String>>
     suspend fun getAvailableSlots(panditId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
     suspend fun createPanditSlot(createPanditSlotInput: CreatePanditSlotInput): Flow<ResponseResult<String>>
     suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<BookPanditSlotResponse>>
@@ -40,6 +43,11 @@ interface PanditSlotsRemoteDataSource {
 
 class PanditSlotsRemoteDataSourceImpl : PanditSlotsRemoteDataSource {
     private val ktorClient = NetworkClient.ktorClient
+    override suspend fun cancelBooking(cancelBookingInput: CancelBookingInput): Flow<ResponseResult<String>> = runSafe {
+        ktorClient.put(PanditSlotsEndpoints.CancelBooking.plus("/${cancelBookingInput.bookingId}")) {
+            setBody(cancelBookingInput)
+        }.toResponseResult()
+    }
 
     override suspend fun getAvailableSlots(panditId: String): Flow<ResponseResult<List<GetAvailableSlotsResponse>>> =
         runSafe {

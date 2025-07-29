@@ -12,6 +12,8 @@ import com.devom.models.payment.RazorpayOrderResponse
 import com.devom.models.payment.UserBankDetails
 import com.devom.models.payment.VerifyTransactionRequest
 import com.devom.models.payment.VerifyTransactionResponse
+import com.devom.models.payment.WithdrawInput
+import com.devom.models.payment.WithdrawResponse
 import com.devom.utils.cachepolicy.CachePolicy
 import com.devom.utils.flow.apiFlow
 import com.devom.utils.flow.cacheAwareFlow
@@ -28,6 +30,8 @@ interface PaymentRepository {
         userId: String,
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
     ): Flow<ResponseResult<GetWalletTransactionsResponse>>
+
+    suspend fun withDrawMoney(input: WithdrawInput): Flow<ResponseResult<WithdrawResponse>>
 
     suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>>
     suspend fun getBankDetails(
@@ -67,6 +71,10 @@ class PaymentRepositoryImpl() : PaymentRepository {
             fetchNetwork = { paymentRemoteDataSource.getTransactions(userId) },
             saveCache = { paymentLocalDataSource.saveTransactions(userId, it) }
         )
+
+    override suspend fun withDrawMoney(input: WithdrawInput): Flow<ResponseResult<WithdrawResponse>> = apiFlow {
+        paymentRemoteDataSource.withDrawMoney(input)
+    }
 
     override suspend fun addBankAccount(input: UserBankDetails): Flow<ResponseResult<String>> =
         apiFlow {

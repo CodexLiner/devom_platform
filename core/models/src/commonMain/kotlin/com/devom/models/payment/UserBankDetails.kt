@@ -19,6 +19,7 @@ data class UserBankDetails(
 
     @SerialName("account_holder_name")
     var accountHolderName: String = "",
+    @SerialName("passbook_image") val passBookImage: String = "",
 
     var file: ByteArray = byteArrayOf(),
 ) {
@@ -38,6 +39,17 @@ data class UserBankDetails(
         }
     }
 
+
+    override fun hashCode(): Int {
+        var result = userId
+        result = 31 * result + bankName.hashCode()
+        result = 31 * result + accountNumber.hashCode()
+        result = 31 * result + ifscCode.hashCode()
+        result = 31 * result + accountHolderName.hashCode()
+        result = 31 * result + file.contentHashCode()
+        return result
+    }
+
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other == null || this::class != other::class) return false
@@ -49,18 +61,9 @@ data class UserBankDetails(
         if (accountNumber != other.accountNumber) return false
         if (ifscCode != other.ifscCode) return false
         if (accountHolderName != other.accountHolderName) return false
+        if (passBookImage != other.passBookImage) return false
         if (!file.contentEquals(other.file)) return false
 
         return true
-    }
-
-    override fun hashCode(): Int {
-        var result = userId
-        result = 31 * result + bankName.hashCode()
-        result = 31 * result + accountNumber.hashCode()
-        result = 31 * result + ifscCode.hashCode()
-        result = 31 * result + accountHolderName.hashCode()
-        result = 31 * result + file.contentHashCode()
-        return result
     }
 }

@@ -4,12 +4,13 @@ import com.devom.data.repository.payment.PaymentRepository
 import com.devom.data.repository.payment.PaymentRepositoryImpl
 import com.devom.models.payment.GetWalletBalanceResponse
 import com.devom.network.getUser
+import com.devom.utils.cachepolicy.CachePolicy
 import com.devom.utils.network.ResponseResult
 import kotlinx.coroutines.flow.Flow
 
 class GetWalletBalanceUseCase {
     private val paymentRepository: PaymentRepository = PaymentRepositoryImpl()
-    suspend operator fun invoke(): Flow<ResponseResult<GetWalletBalanceResponse>> {
-        return paymentRepository.getWalletBalance(getUser().userId.toString())
+    suspend operator fun invoke(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<GetWalletBalanceResponse>> {
+        return paymentRepository.getWalletBalance(getUser().userId.toString() , cachePolicy)
     }
 }

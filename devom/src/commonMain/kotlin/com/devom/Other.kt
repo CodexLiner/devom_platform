@@ -5,4 +5,6 @@ class Other {
     val getAllStatesUseCase by lazy { com.devom.domain.other.GetAllStatesUseCase() }
     val getAllCitiesUseCase by lazy { com.devom.domain.other.GetAllCitiesUseCase() }
     val getBannersUseCase by lazy { com.devom.domain.other.GetBannersUseCase() }
+    val clearCacheUseCase by lazy { com.devom.domain.other.ClearCacheUseCase() }
+
 }

@@ -5,8 +5,10 @@ import com.devom.data.cache.panditslots.PanditSlotsLocalDataSource
 import com.devom.data.cache.panditslots.PanditSlotsLocalDataSourceImpl
 import com.devom.data.server.panditslots.PanditSlotsRemoteDataSource
 import com.devom.data.server.panditslots.PanditSlotsRemoteDataSourceImpl
+import com.devom.models.payment.WithdrawInput
 import com.devom.models.slots.BookPanditSlotInput
 import com.devom.models.slots.BookPanditSlotResponse
+import com.devom.models.slots.CancelBookingInput
 import com.devom.models.slots.CreatePanditSlotInput
 import com.devom.models.slots.GetAllPanditByPoojaIdResponse
 import com.devom.models.slots.GetAvailableSlotsResponse
@@ -24,6 +26,9 @@ interface PanditSlotsRepository {
         panditId: String,
         cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork,
     ): Flow<ResponseResult<List<GetAvailableSlotsResponse>>>
+
+    suspend fun cancelBooking(input: CancelBookingInput): Flow<ResponseResult<String>>
+
 
     suspend fun createPanditSlot(createPanditSlotInput: CreatePanditSlotInput): Flow<ResponseResult<String>>
     suspend fun bookPanditSlot(bookPanditSlotRequest: BookPanditSlotInput): Flow<ResponseResult<BookPanditSlotResponse>>
@@ -58,6 +63,11 @@ class PanditSlotsRepositoryImpl : PanditSlotsRepository {
         }, fetchNetwork = {
             panditSlotsRemoteDataSource.getAvailableSlots(panditId)
         })
+
+    override suspend fun cancelBooking(input: CancelBookingInput): Flow<ResponseResult<String>> = apiFlow {
+        panditSlotsRemoteDataSource.cancelBooking(input)
+    }
+
 
     override suspend fun getBookings(cachePolicy: CachePolicy): Flow<ResponseResult<List<GetBookingsResponse>>> =
         cacheAwareFlow(cachePolicy = cachePolicy, fetchCache = {

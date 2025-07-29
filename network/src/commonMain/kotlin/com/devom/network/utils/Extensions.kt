@@ -1,5 +1,6 @@
 package com.devom.network.utils
 
+import co.touchlab.kermit.Logger
 import com.devom.network.NetworkClient
 import com.devom.network.models.BaseResponse
 import com.devom.utils.network.ResponseResult
@@ -15,6 +16,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 inline fun <reified T> HttpResponse.toResponseResult(): Flow<ResponseResult<T>> = flow {
     val responseText = bodyAsText()
+
+    Logger.d("StatusForResponse is ${status.isSuccess()}")
 
     val result = runCatching {
         val parsed = if (status.isSuccess()) {

@@ -21,4 +21,5 @@ class Pandit {
     val removeAndUpdateItemsInBookingUseCase by lazy { com.devom.domain.panditslots.RemoveAndAddPoojaItemUseCase() }
     val getAllPanditByPoojaId by lazy { com.devom.domain.panditslots.GetAllPanditByPoojaId() }
     val verifyPoojaUseCase by lazy { com.devom.domain.panditslots.VerifyPoojaUseCase() }
+    val cancelBookingUseCase by lazy { com.devom.domain.panditslots.CancelBookingUseCase() }
 }

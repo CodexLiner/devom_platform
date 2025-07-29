@@ -25,6 +25,8 @@ interface OtherRepository {
     ): Flow<ResponseResult<List<City>>>
 
     suspend fun getBanners(cachePolicy: CachePolicy = CachePolicy.CacheAndNetwork): Flow<ResponseResult<List<BannersResponse>>>
+    fun clearCache()
+
 }
 
 class OtherRepositoryImpl : OtherRepository {
@@ -56,10 +58,13 @@ class OtherRepositoryImpl : OtherRepository {
         saveCache = { otherLocalDataSource.saveAllCities(countryCode, stateCode, it) },
         fetchNetwork = { otherRemoteDataSource.getCityList(countryCode, stateCode) })
 
-    override suspend fun getBanners(cachePolicy: CachePolicy): Flow<ResponseResult<List<BannersResponse>>> = cacheAwareFlow(
-        cachePolicy = cachePolicy,
-        fetchCache = { otherLocalDataSource.getBanners() },
-        saveCache = { otherLocalDataSource.saveBanners(it) },
-        fetchNetwork = { otherRemoteDataSource.getBanners() }
-    )
+    override suspend fun getBanners(cachePolicy: CachePolicy): Flow<ResponseResult<List<BannersResponse>>> =
+        cacheAwareFlow(
+            cachePolicy = cachePolicy,
+            fetchCache = { otherLocalDataSource.getBanners() },
+            saveCache = { otherLocalDataSource.saveBanners(it) },
+            fetchNetwork = { otherRemoteDataSource.getBanners() }
+        )
+
+    override fun clearCache() = otherLocalDataSource.clearCache()
 }
