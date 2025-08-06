@@ -43,7 +43,9 @@ data class GetBiographyResponse(
 
     @SerialName("media")
     val media: List<Media> = emptyList(),
-)
+    @SerialName("about_us") val aboutUs: String = "",
+
+    )
 
 @Serializable
 data class Media(

@@ -22,6 +22,8 @@ data class UpdateBiographyInput(
 
     @SerialName("services_offered")
     val servicesOffered: String = "",
+    @SerialName("about_us") val aboutUs: String = "",
 
-    val isChanged : Boolean = false
+
+    val isChanged: Boolean = false,
 )

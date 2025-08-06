@@ -43,6 +43,7 @@ data class GetAllPanditByPoojaIdResponse(
     @SerialName("reviews") val reviews: List<Review> = emptyList(),
 
     @SerialName("photo_urls") val photoUrls: List<String> = emptyList(),
+    @SerialName("about_us") val aboutUs: String = "",
 )
 
 @Serializable

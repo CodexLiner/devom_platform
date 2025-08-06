@@ -44,7 +44,7 @@ class HelpAndSupportRemoteDataSourceImpl : HelpAndSupportRemoteDataSource {
                                     append(it.key, it.value)
                                 }
                             }
-                            append("file", createTicketRequest.image, Headers.build {
+                            append("image", createTicketRequest.image, Headers.build {
                                 append(HttpHeaders.ContentType, "image/*")
                                 append(
                                     HttpHeaders.ContentDisposition,
