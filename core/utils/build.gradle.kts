@@ -30,8 +30,8 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.startup.runtime)
             implementation(libs.androidx.core.ktx)
-            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-core:1.0.19")
-            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-native:1.0.19")
+//            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-core:1.0.21")
+//            implementation("com.github.wseemann:FFmpegMediaMetadataRetriever-native:1.0.21")
             implementation("androidx.media3:media3-exoplayer:1.3.0")
             implementation("androidx.media3:media3-ui:1.3.0")
         }

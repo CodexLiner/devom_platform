@@ -6,27 +6,23 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
-import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.provider.ContactsContract
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.content.ContextCompat
-import com.devom.utils.share.UtilsApp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import wseemann.media.FFmpegMediaMetadataRetriever
-import android.net.Uri
-import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.net.toUri
+import com.devom.utils.share.UtilsApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 actual fun getContacts(): List<Contact> {
     return UtilsApp.applicationContext.getContactList()
@@ -91,17 +87,18 @@ actual fun toClipBoard(text: String) {
 }
 
 
-suspend actual fun String?.getThumbnail(): ImageBitmap? = withContext(Dispatchers.IO) {
-    try {
-        val retriever = FFmpegMediaMetadataRetriever()
-        retriever.setDataSource(this@getThumbnail)
-        val bitmap = retriever.getFrameAtTime(800_000)
-        retriever.release()
-        bitmap?.asImageBitmap()
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }
+actual suspend fun String?.getThumbnail(): ImageBitmap? = withContext(Dispatchers.IO) {
+//    try {
+//        val retriever = FFmpegMediaMetadataRetriever()
+//        retriever.setDataSource(this@getThumbnail)
+//        val bitmap = retriever.getFrameAtTime(800_000)
+//        retriever.release()
+//        bitmap?.asImageBitmap()
+//    } catch (e: Exception) {
+//        e.printStackTrace()
+//        null
+//    }
+    null
 }
 
 
